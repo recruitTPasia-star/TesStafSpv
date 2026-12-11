@@ -1,10 +1,10 @@
 window.PORTAL_CONFIG = {
   APP_TITLE: "Portal Asesmen Terpadu — Staff & Supervisor",
-  WEBHOOK_URL: "https://script.google.com/macros/s/AKfycby2rURRTnj7F6fwaPfmDqzOGCr3cYt5BgYJwd9w9TPd-7xrhUzDNtnZNuFEWcEJUkaIAw/exec",
+  WEBHOOK_URL: "...",
   BATTERY_ORDER: ["PAPI", "DISC", "KRAEPELIN", "IST"],
-  MAX_STRIKES: 3,
+  MAX_STRIKES: 10, // <-- Ubah dari 3 menjadi 10
   TRANSITION_GRACE_MS: 3500,
-
+  
   MODULES: {
     PAPI: {
       code: "PAPI",
