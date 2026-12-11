@@ -63,7 +63,7 @@
           0/4 Selesai
         </div>
         <div id="strikeBadge" class="px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-semibold mono">
-          Strike: 0/3
+          Strike: 0/10
         </div>
         <button type="button" onclick="abortAndFailSession(true)"
                 class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition">
@@ -734,14 +734,14 @@ function registerViolation(reason) {
 
   if (cheatStrikes >= CFG.MAX_STRIKES) {
     title.textContent = `DISKUALIFIKASI (${cheatStrikes}/${CFG.MAX_STRIKES})`;
-    desc.innerHTML = `Terdeteksi 3x pelanggaran (<strong>${reason}</strong>). Sesi dihentikan &amp; token hangus.`;
+    desc.innerHTML = `Terdeteksi ${CFG.MAX_STRIKES}x pelanggaran (<strong>${reason}</strong>). Sesi dihentikan &amp; token hangus.`;
     btn.textContent = "Tutup & Kirim Status";
     btn.onclick = () => { modal.classList.add("hidden"); modal.classList.remove("flex"); };
     if (window._forceAutoSubmitCurrent) window._forceAutoSubmitCurrent(`DISKUALIFIKASI: ${reason}`);
     else if (activeModuleCode) submitModuleToServer(activeModuleCode, {}, `DISKUALIFIKASI: ${reason}`);
   } else {
     title.textContent = `PERINGATAN KEAMANAN (${cheatStrikes}/${CFG.MAX_STRIKES})`;
-    desc.innerHTML = `Terdeteksi: <strong>${reason}</strong>.<br><br>Pada pelanggaran ke-3, tes otomatis dihentikan dan dinyatakan <strong>GAGAL</strong>.`;
+    desc.innerHTML = `Terdeteksi: <strong>${reason}</strong>.<br><br>Pada pelanggaran ke-${CFG.MAX_STRIKES}, tes otomatis dihentikan dan dinyatakan <strong>GAGAL</strong>.`;
     btn.textContent = "Saya Mengerti & Lanjutkan";
     btn.onclick = () => { modal.classList.add("hidden"); modal.classList.remove("flex"); };
   }
