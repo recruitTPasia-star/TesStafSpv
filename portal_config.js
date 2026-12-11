@@ -1,31 +1,22 @@
-// ============================================================================
-// KONFIGURASI PORTAL ASESMEN STAFF & SUPERVISOR (4-IN-1 LINEAR RELAY)
-// ============================================================================
 window.PORTAL_CONFIG = {
   APP_TITLE: "Portal Asesmen Terpadu — Staff & Supervisor",
-  COMPANY_NAME: "HR Assessment Center",
   WEBHOOK_URL: "https://script.google.com/macros/s/AKfycby2rURRTnj7F6fwaPfmDqzOGCr3cYt5BgYJwd9w9TPd-7xrhUzDNtnZNuFEWcEJUkaIAw/exec",
-
-  // Urutan estafet wajib (tidak bisa dilompati atau dikerjakan terpisah)
   BATTERY_ORDER: ["PAPI", "DISC", "KRAEPELIN", "IST"],
-
-  // Pengaturan Anti-Cheat Global
   MAX_STRIKES: 3,
   TRANSITION_GRACE_MS: 3500,
 
-  // Metadata & Durasi per Modul
   MODULES: {
     PAPI: {
       code: "PAPI",
       stepLabel: "Tes 1 dari 4",
       title: "PAPI Kostick (Inventori Kepribadian Kerja)",
       type: "papi-ab",
-      durationSec: 1200, // 20 menit batas maksimal pengaman
+      durationSec: 900, // 15 Menit sesuai kalibrasi baku
       summary: "90 pasang pernyataan pilihan paksa (A atau B) untuk memetakan 20 dimensi peran dan kebutuhan kerja.",
       rules: [
         "Pilih satu pernyataan (A atau B) yang paling menggambarkan diri Anda saat bekerja.",
-        "Tidak ada jawaban benar atau salah; jawablah secara spontan dan konsisten.",
-        "Pastikan seluruh 90 nomor terisi sebelum mengirim jawaban."
+        "Waktu pengerjaan 15 menit; jawablah secara spontan dan konsisten.",
+        "Pastikan seluruh 90 nomor terisi sebelum melanjutkan ke tes berikutnya."
       ]
     },
     DISC: {
@@ -33,39 +24,40 @@ window.PORTAL_CONFIG = {
       stepLabel: "Tes 2 dari 4",
       title: "DISC Personality Assessment",
       type: "disc-matrix",
-      durationSec: 420, // 7 menit
+      durationSec: 420, // 7 Menit
       summary: "24 kelompok pernyataan untuk mengukur profil perilaku Dominance, Influence, Steadiness, dan Compliance.",
       rules: [
-        "Pada setiap nomor, pilih 1 pernyataan yang PALING sesuai (P / Most) dan 1 yang PALING TIDAK sesuai (K / Least).",
-        "Kolom P dan K pada satu nomor tidak boleh dipilih pada baris pernyataan yang sama.",
-        "Waktu pengerjaan 7 menit dan otomatis tersubmit saat waktu habis."
+        "Pada setiap nomor, pilih 1 pernyataan PALING sesuai (P / Most) dan 1 PALING TIDAK sesuai (K / Least).",
+        "Kolom P dan K pada satu nomor tidak boleh berada di baris yang sama.",
+        "Waktu pengerjaan 7 menit."
       ]
     },
     KRAEPELIN: {
       code: "KRAEPELIN",
       stepLabel: "Tes 3 dari 4",
-      title: "Tes Kraepelin (Kecepatan, Ketelitian & Ketahanan Kerja)",
+      title: "Tes Kraepelin (50 Lajur Standar Baku)",
       type: "kraepelin-grid",
-      colsCount: 50,
-      rowsPerCol: 28,
-      secPerCol: 15, // 50 x 15 detik = 12,5 menit
-      summary: "Penjumlahan dua angka berdekatan dari bawah ke atas secara cepat pada 50 lajur vertikal.",
+      totalCols: 50,
+      maxOpsPerCol: 27,
+      intervalSec: 15,
+      transitionPauseMs: 1500,
+      summary: "Penjumlahan dua angka vertikal dari bawah ke atas pada 50 lajur baku dengan jeda transisi 1,5 detik antar lajur.",
       rules: [
-        "Jumlahkan dua angka dari BAWAH ke ATAS, lalu ketik/klik DIGIT SATUANNYA saja (contoh: 7 + 8 = 15 → tekan 5).",
-        "Setiap lajur berdurasi 15 detik dan akan berpindah ke lajur berikutnya secara otomatis.",
-        "Gunakan tombol angka keyboard (0–9) atau tombol angka di layar."
+        "Ketikkan HANYA digit satuannya saja (contoh: 7 + 8 = 15 → ketik 5).",
+        "Selesaikan 3 soal simulasi latihan di bawah ini untuk mengaktifkan tombol Mulai.",
+        "Gunakan keyboard angka (0–9) atau tombol angka di layar."
       ]
     },
     IST: {
       code: "IST",
       stepLabel: "Tes 4 dari 4",
-      title: "IST (Intelligenz Struktur Test — 9 Subtes)",
+      title: "IST (Intelligenz Struktur Test — 9 Subtes, 176 Soal)",
       type: "ist-battery",
-      summary: "9 subtes kemampuan kognitif komprehensif (SE, WA, AN, GE, RA, ZR, FA, WU, ME) dengan timer ketat per subtes.",
+      summary: "9 subtes kemampuan kognitif (SE, WA, AN, GE, RA, ZR, FA, WU, ME) lengkap dengan instruksi resmi per subtes.",
       rules: [
-        "Terdiri dari 9 subtes yang berjalan berurutan secara otomatis sesuai batas waktu masing-masing.",
-        "Pada subtes ke-4 (GE), ketik jawaban kata/frasa singkat secara tepat.",
-        "Pada subtes ke-9 (ME), Anda diberi waktu 3 menit untuk menghafal daftar kata sebelum soal dibuka."
+        "Setiap subtes diawali halaman instruksi & contoh soal sebelum timer berjalan.",
+        "Subtes 5 (RA) dan Subtes 6 (ZR) menggunakan tombol pencoretan digit angka (0–9).",
+        "Subtes 9 (ME) memiliki fase hafalan 3 menit sebelum tabel kata ditutup permanen."
       ]
     }
   }
