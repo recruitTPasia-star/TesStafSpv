@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Asesmen Staff &amp; Supervisor</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; background: #f1f5f9; color: #0f172a; user-select: none; }
+    .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    .screen { display: none; }
+    .screen.active { display: block; }
+    input[type="text"], input[type="email"], input[type="number"], select { user-select: text; }
+  </style>
+  <!-- Konfigurasi & 4 Plugin Modul -->
+  <script src="portal_config.js"></script>
+  <script src="modul_papi.js" defer></script>
+  <script src="modul_disc.js" defer></script>
+  <script src="modul_kraepelin.js" defer></script>
+  <script src="modul_ist.js" defer></script>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP HEADER BAR -->
+  <header class="sticky top-0 z-40 bg-slate-900 text-white border-b border-slate-800 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-lg bg-blue-600 flex items-center justify-center font-extrabold text-sm tracking-wider shrink-0">SPV</div>
+        <div class="truncate">
+          <div id="hdrTitle" class="font-bold text-sm sm:text-base truncate">Portal Asesmen Terpadu — Staff &amp; Supervisor</div>
+          <div id="hdrSub" class="text-[11px] text-slate-400 truncate">1 Token Sesi • 4 Baterai Tes Wajib</div>
+        </div>
+      </div>
+
+      <!-- Status Sesi, Strike Counter, & Tombol Menyerah/Logout -->
+      <div id="sessionControls" class="hidden items-center gap-3 shrink-0">
+        <div class="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-xs">
+          <span class="text-slate-400">Token:</span>
+          <span id="hdrToken" class="font-bold mono text-blue-400">-</span>
+        </div>
+        <div id="strikeBadge" class="px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-semibold mono">
+          Strike: 0/3
+        </div>
+        <button type="button" onclick="abortAndFailSession(true)"
+                class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition">
+          Logout / Batalkan (Gagal)
+        </button>
+      </div>
+    </div>
+
+    <!-- Progress Stepper 4 Modul -->
+    <div id="batteryStepper" class="hidden bg-slate-800/90 border-t border-slate-700/80">
+      <div class="max-w-6xl mx-auto px-4 py-2 grid grid-cols-4 gap-2 text-xs">
+        <div id="stepBadge-PAPI" class="flex items-center gap-2 px-2.5 py-1 rounded bg-slate-700/50 text-slate-300">
+          <span class="w-5 h-5 rounded-full bg-slate-600 text-white flex items-center justify-center text-[11px] font-bold">1</span>
+          <span class="truncate font-medium">PAPI Kostick</span>
+        </div>
+        <div id="stepBadge-DISC" class="flex items-center gap-2 px-2.5 py-1 rounded bg-slate-700/50 text-slate-300">
+          <span class="w-5 h-5 rounded-full bg-slate-600 text-white flex items-center justify-center text-[11px] font-bold">2</span>
+          <span class="truncate font-medium">DISC</span>
+        </div>
+        <div id="stepBadge-KRAEPELIN" class="flex items-center gap-2 px-2.5 py-1 rounded bg-slate-700/50 text-slate-300">
+          <span class="w-5 h-5 rounded-full bg-slate-600 text-white flex items-center justify-center text-[11px] font-bold">3</span>
+          <span class="truncate font-medium">Kraepelin</span>
+        </div>
+        <div id="stepBadge-IST" class="flex items-center gap-2 px-2.5 py-1 rounded bg-slate-700/50 text-slate-300">
+          <span class="w-5 h-5 rounded-full bg-slate-600 text-white flex items-center justify-center text-[11px] font-bold">4</span>
+          <span class="truncate font-medium">IST (9 Subtes)</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+
+    <!-- =================================================================== -->
+    <!-- STEP 1: GERBANG TOKEN (STF-XXXXXX)                                  -->
+    <!-- =================================================================== -->
+    <section id="screen-token" class="screen active max-w-md mx-auto mt-8">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-extrabold text-lg mb-4">🔑</div>
+        <h1 class="text-xl font-bold text-slate-900">Verifikasi Token Asesmen</h1>
+        <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+          Masukkan kode token <strong>STF-XXXXXX</strong> yang diberikan oleh HRD. Token ini berlaku untuk <strong>1 kali sesi penuh</strong> mencakup 4 tes berurutan.
+        </p>
+
+        <div class="mt-5">
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Kode Token Kandidat</label>
+          <input type="text" id="inputToken" placeholder="STF-XXXXXX" maxlength="12"
+                 onkeydown="if(event.key==='Enter')verifyToken()"
+                 class="w-full px-4 py-3 rounded-xl border border-slate-300 text-center text-lg font-bold mono uppercase tracking-widest focus:outline-none focus:border-blue-600" />
+        </div>
+
+        <div id="tokenError" class="hidden mt-3 p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-700 font-medium"></div>
+
+        <button type="button" id="btnVerifyToken" onclick="verifyToken()"
+                class="w-full mt-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition shadow-sm">
+          Masuk ke Portal Asesmen
+        </button>
+
+        <div class="mt-5 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 space-y-1">
+          <div class="font-bold">⚠️ Perhatian Sebelum Memulai:</div>
+          <p>• Siapkan waktu luang <strong>± 90 menit</strong> tanpa gangguan dan gunakan laptop/PC dengan koneksi stabil.</p>
+          <p>• Jika Anda keluar/logout atau menutup tab di tengah rangkaian tes (meski baru selesai 2 atau 3 tes), token otomatis <strong>HANGUS</strong> dan hasil dinyatakan <strong>GAGAL</strong>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- STEP 2: FORM BIODATA 1X & LOCK-ON-ENTRY                             -->
+    <!-- =================================================================== -->
+    <section id="screen-biodata" class="screen max-w-2xl mx-auto">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[11px] font-bold">Langkah 1: Identitas Kandidat</span>
+            <h2 class="text-lg font-bold text-slate-900 mt-1">Lengkapi Data Diri Anda</h2>
+          </div>
+          <span id="bioTokenBadge" class="px-3 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold mono">-</span>
+        </div>
+
+        <form id="bioForm" onsubmit="submitBiodataAndLock(event)" class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">NIK (16 Digit KTP) *</label>
+            <input type="text" id="bioNik" required pattern="[0-9]{16}" maxlength="16" placeholder="3374xxxxxxxxxxxx"
+                   oninput="this.value=this.value.replace(/[^0-9]/g,'')"
+                   class="w-full px-3 py-2.5 rounded-lg border border-slate-300 mono focus:border-blue-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Nama Lengkap (Sesuai KTP) *</label>
+            <input type="text" id="bioNama" required placeholder="Nama Lengkap"
+                   class="w-full px-3 py-2.5 rounded-lg border border-slate-300 focus:border-blue-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Alamat Email Aktif *</label>
+            <input type="email" id="bioEmail" required placeholder="nama@email.com"
+                   class="w-full px-3 py-2.5 rounded-lg border border-slate-300 focus:border-blue-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">No. HP / WhatsApp (Angka Saja) *</label>
+            <input type="text" id="bioNohp" required pattern="[0-9]{9,15}" maxlength="15" placeholder="081234567890"
+                   oninput="this.value=this.value.replace(/[^0-9]/g,'')"
+                   class="w-full px-3 py-2.5 rounded-lg border border-slate-300 mono focus:border-blue-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Posisi yang Dilamar *</label>
+            <input type="text" id="bioPosisi" required placeholder="Contoh: Production Supervisor / HR Staff"
+                   class="w-full px-3 py-2.5 rounded-lg border border-slate-300 focus:border-blue-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Jenis Kelamin *</label>
+            <select id="bioGender" required class="w-full px-3 py-2.5 rounded-lg border border-slate-300 bg-white focus:border-blue-600 focus:outline-none">
+              <option value="">-- Pilih --</option>
+              <option value="Laki-laki">Laki-laki</option>
+              <option value="Perempuan">Perempuan</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Usia Saat Ini (Tahun) *</label>
+            <input type="number" id="bioUsia" required min="18" max="60" placeholder="26"
+                   class="w-full px-3 py-2.5 rounded-lg border border-slate-300 mono focus:border-blue-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Pendidikan Terakhir *</label>
+            <select id="bioPendidikan" required class="w-full px-3 py-2.5 rounded-lg border border-slate-300 bg-white focus:border-blue-600 focus:outline-none">
+              <option value="">-- Pilih --</option>
+              <option value="SMA/SMK">SMA / SMK</option>
+              <option value="D3">Diploma (D3)</option>
+              <option value="S1/D4">Sarjana (S1 / D4)</option>
+              <option value="S2">Magister (S2)</option>
+            </select>
+          </div>
+
+          <div class="sm:col-span-2 mt-2 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 space-y-1.5">
+            <label class="flex items-start gap-2.5 cursor-pointer">
+              <input type="checkbox" id="bioAgree" required class="mt-0.5 rounded border-rose-400 text-blue-600" />
+              <span>
+                Saya menyatakan siap mengerjakan <strong>keempat tes (PAPI, DISC, Kraepelin, IST) sampai selesai</strong> dalam satu sesi. Saya memahami bahwa jika keluar/logout atau menutup halaman sebelum tes ke-4 selesai, token akan hangus dan hasil saya dinyatakan <strong>GAGAL</strong>.
+              </span>
+            </label>
+          </div>
+
+          <div class="sm:col-span-2 pt-2">
+            <button type="submit" id="btnStartBattery"
+                    class="w-full py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm transition shadow-sm">
+              Kunci Sesi &amp; Mulai Tes 1 (PAPI Kostick) →
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- STEP 3: LAYAR JEDA & INSTRUKSI ANTAR-TES                            -->
+    <!-- =================================================================== -->
+    <section id="screen-intermission" class="screen max-w-2xl mx-auto">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        <div class="flex items-center justify-between gap-2 pb-4 border-b border-slate-100">
+          <div>
+            <span id="intStepBadge" class="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-xs font-bold">Tes 1 dari 4</span>
+            <h2 id="intTitle" class="text-xl font-bold text-slate-900 mt-1.5">Judul Modul</h2>
+          </div>
+          <div id="intAutoStartBox" class="hidden text-right">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Jeda Otomatis</div>
+            <div id="intCountdown" class="text-lg font-bold mono text-amber-600">01:00</div>
+          </div>
+        </div>
+
+        <p id="intSummary" class="text-sm text-slate-600 mt-4 leading-relaxed"></p>
+
+        <div class="mt-5 p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Aturan Pengerjaan:</div>
+          <ul id="intRules" class="space-y-2 text-xs text-slate-700 list-disc pl-4"></ul>
+        </div>
+
+        <div class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div class="text-xs text-slate-500">
+            Jangan berpindah tab/aplikasi selama tes berlangsung (Maks. 3 Strike).
+          </div>
+          <button type="button" onclick="launchCurrentModule()"
+                  class="w-full sm:w-auto px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm transition shadow-sm">
+            Mulai Mengerjakan Sekarang →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- STEP 4: ARENA PENGERJAAN MODUL AKTIF                                -->
+    <!-- =================================================================== -->
+    <section id="screen-runner" class="screen">
+      <!-- Sticky Sub-Header Modul Aktif -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-xs px-4 py-3 mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div id="runStepTag" class="text-[11px] font-bold text-blue-600 uppercase tracking-wider">Tes 1 dari 4</div>
+          <h2 id="runTitle" class="text-base font-bold text-slate-900">Nama Tes</h2>
+        </div>
+        <div class="flex items-center gap-3">
+          <div id="runProgressText" class="text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-lg mono">0 / 0</div>
+          <div id="runTimerBox" class="px-3.5 py-1.5 rounded-lg bg-slate-900 text-white font-bold text-sm mono">00:00</div>
+        </div>
+      </div>
+
+      <!-- Container Dinamis 4 Tipe Renderer -->
+      <div id="moduleStage"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- STEP 5: LAYAR SELESAI LENGKAP 4/4                                   -->
+    <!-- =================================================================== -->
+    <section id="screen-complete" class="screen max-w-lg mx-auto mt-10">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-8 text-center">
+        <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl font-bold mx-auto mb-4">✓</div>
+        <h2 class="text-2xl font-bold text-slate-900">Seluruh Rangkaian Tes Selesai!</h2>
+        <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+          Terima kasih, <strong id="doneName">Kandidat</strong>. Keempat modul asesmen (<strong>PAPI Kostick, DISC, Kraepelin, dan IST</strong>) telah berhasil direkam ke sistem HRD dan token sesi Anda telah ditutup secara resmi.
+        </p>
+        <div class="mt-6 p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1">
+          <div>Status Sesi: <span class="font-bold text-emerald-600">SELESAI LENGKAP (4/4)</span></div>
+          <div>Token Sesi: <span id="doneToken" class="font-bold mono">-</span> (VOID)</div>
+        </div>
+        <p class="text-xs text-slate-400 mt-6">Anda dapat menutup halaman browser ini sekarang.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- OVERLAY LOADING / SINKRONISASI SERVER -->
+  <div id="loadingOverlay" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs items-center justify-center p-4">
+    <div class="bg-white rounded-2xl p-6 max-w-sm w-full text-center shadow-xl">
+      <div class="w-10 h-10 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
+      <div id="loadingText" class="text-sm font-bold text-slate-900">Menyimpan hasil ke server...</div>
+      <div class="text-xs text-slate-500 mt-1">Mohon jangan menutup atau me-refresh halaman.</div>
+    </div>
+  </div>
+
+<script>
+/* ============================================================================
+ * 1. STATE GLOBAL & INISIALISASI
+ * ==========================================================================*/
+const CFG = window.PORTAL_CONFIG;
+let activeToken = "";
+let candidateBio = {};
+let currentStepIdx = 0;
+let isSessionLocked = false;
+let isModuleActive = false;
+let isBatteryCompleted = false;
+let isPageUnloading = false;
+let cheatStrikes = 0;
+let graceUntil = 0;
+let activeTimer = null;
+let intermissionTimer = null;
+
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+function setLoading(show, text = "Memproses data...") {
+  const el = document.getElementById("loadingOverlay");
+  document.getElementById("loadingText").textContent = text;
+  el.classList.toggle("hidden", !show);
+  el.classList.toggle("flex", show);
+}
+
+function formatMMSS(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  const m = String(Math.floor(s / 60)).padStart(2, "0");
+  const r = String(s % 60).padStart(2, "0");
+  return `${m}:${r}`;
+}
+
+function updateStepperUI() {
+  CFG.BATTERY_ORDER.forEach((code, idx) => {
+    const el = document.getElementById(`stepBadge-${code}`);
+    if (!el) return;
+    if (idx < currentStepIdx) {
+      el.className = "flex items-center gap-2 px-2.5 py-1 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-300";
+      el.querySelector("span:first-child").textContent = "✓";
+      el.querySelector("span:first-child").className = "w-5 h-5 rounded-full bg-emerald-500 text-slate-900 flex items-center justify-center text-[11px] font-bold";
+    } else if (idx === currentStepIdx) {
+      el.className = "flex items-center gap-2 px-2.5 py-1 rounded bg-blue-600/30 border border-blue-400/50 text-white";
+      el.querySelector("span:first-child").className = "w-5 h-5 rounded-full bg-blue-500 text-white flex items-center justify-center text-[11px] font-bold";
+    } else {
+      el.className = "flex items-center gap-2 px-2.5 py-1 rounded bg-slate-700/50 text-slate-400";
+    }
+  });
+}
+
+/* ============================================================================
+ * 2. VERIFIKASI TOKEN & LOCK-ON-ENTRY (DEFAULT-FAIL)
+ * ==========================================================================*/
+async function verifyToken() {
+  const raw = document.getElementById("inputToken").value.trim().toUpperCase();
+  const errEl = document.getElementById("tokenError");
+  errEl.classList.add("hidden");
+
+  if (!raw) {
+    errEl.textContent = "Masukkan kode token terlebih dahulu.";
+    errEl.classList.remove("hidden");
+    return;
+  }
+
+  setLoading(true, "Memverifikasi keabsahan token...");
+  try {
+    const res = await fetch(`${CFG.WEBHOOK_URL}?token=${encodeURIComponent(raw)}`);
+    const data = await res.json();
+    if (!data.valid) {
+      errEl.textContent = data.message || "Token tidak valid atau sudah hangus.";
+      errEl.classList.remove("hidden");
+      return;
+    }
+
+    activeToken = data.token;
+    document.getElementById("bioTokenBadge").textContent = activeToken;
+    document.getElementById("hdrToken").textContent = activeToken;
+    showScreen("screen-biodata");
+  } catch (e) {
+    errEl.textContent = "Gagal terhubung ke server HRD. Periksa koneksi internet Anda.";
+    errEl.classList.remove("hidden");
+  } finally {
+    setLoading(false);
+  }
+}
+
+async function submitBiodataAndLock(e) {
+  e.preventDefault();
+  candidateBio = {
+    nik: document.getElementById("bioNik").value.trim(),
+    nama: document.getElementById("bioNama").value.trim(),
+    email: document.getElementById("bioEmail").value.trim(),
+    nohp: document.getElementById("bioNohp").value.trim(),
+    posisi: document.getElementById("bioPosisi").value.trim(),
+    gender: document.getElementById("bioGender").value,
+    usia: Number(document.getElementById("bioUsia").value),
+    pendidikan: document.getElementById("bioPendidikan").value
+  };
+
+  setLoading(true, "Mengunci sesi asesmen (1x duduk)...");
+  try {
+    // Kunci token di server & set default status GAGAL jika keluar di tengah jalan
+    await fetch(CFG.WEBHOOK_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify({
+        action: "START_SESSION",
+        token: activeToken,
+        biodata: candidateBio
+      })
+    });
+
+    isSessionLocked = true;
+    currentStepIdx = 0;
+    graceUntil = Date.now() + CFG.TRANSITION_GRACE_MS;
+
+    document.getElementById("sessionControls").classList.remove("hidden");
+    document.getElementById("sessionControls").classList.add("flex");
+    document.getElementById("batteryStepper").classList.remove("hidden");
+    updateStepperUI();
+
+    openIntermissionScreen(CFG.BATTERY_ORDER[0], false);
+  } catch (err) {
+    alert("Gagal mengunci sesi ke server: " + err.message);
+  } finally {
+    setLoading(false);
+  }
+}
+
+/* ============================================================================
+ * 3. ESTAFET INTERMISSION & ANTI-CHEAT 3-STRIKE + ANTI-LOGOUT
+ * ==========================================================================*/
+function openIntermissionScreen(modCode, autoCountdown = true) {
+  clearInterval(activeTimer);
+  clearInterval(intermissionTimer);
+  isModuleActive = false;
+  graceUntil = Date.now() + CFG.TRANSITION_GRACE_MS;
+
+  const meta = CFG.MODULES[modCode];
+  document.getElementById("intStepBadge").textContent = meta.stepLabel;
+  document.getElementById("intTitle").textContent = meta.title;
+  document.getElementById("intSummary").textContent = meta.summary;
+  document.getElementById("intRules").innerHTML = meta.rules.map(r => `<li>${r}</li>`).join("");
+
+  const autoBox = document.getElementById("intAutoStartBox");
+  if (autoCountdown) {
+    autoBox.classList.remove("hidden");
+    let waitSec = 60; // Jeda istirahat otomatis 60 detik antar modul
+    document.getElementById("intCountdown").textContent = formatMMSS(waitSec);
+    intermissionTimer = setInterval(() => {
+      waitSec--;
+      document.getElementById("intCountdown").textContent = formatMMSS(waitSec);
+      if (waitSec <= 0) {
+        clearInterval(intermissionTimer);
+        launchCurrentModule();
+      }
+    }, 1000);
+  } else {
+    autoBox.classList.add("hidden");
+  }
+
+  updateStepperUI();
+  showScreen("screen-intermission");
+}
+
+function launchCurrentModule() {
+  clearInterval(intermissionTimer);
+  const modCode = CFG.BATTERY_ORDER[currentStepIdx];
+  const meta = CFG.MODULES[modCode];
+
+  isModuleActive = true;
+  graceUntil = Date.now() + CFG.TRANSITION_GRACE_MS;
+
+  document.getElementById("runStepTag").textContent = meta.stepLabel;
+  document.getElementById("runTitle").textContent = meta.title;
+  showScreen("screen-runner");
+
+  if (meta.type === "papi-ab") renderPapiModule();
+  else if (meta.type === "disc-matrix") renderDiscModule();
+  else if (meta.type === "kraepelin-grid") renderKraepelinModule();
+  else if (meta.type === "ist-battery") renderIstModule();
+}
+
+async function submitModuleToServer(modCode, extraPayload, cheatReason = "Bersih") {
+  clearInterval(activeTimer);
+  isModuleActive = false;
+  graceUntil = Date.now() + CFG.TRANSITION_GRACE_MS;
+
+  setLoading(true, `Menyimpan hasil ${modCode} (${currentStepIdx + 1}/4)...`);
+  try {
+    const body = Object.assign({
+      action: "SUBMIT_MODULE",
+      token: activeToken,
+      biodata: candidateBio,
+      module: modCode,
+      strikes: cheatStrikes,
+      cheatReason: cheatReason
+    }, extraPayload);
+
+    const res = await fetch(CFG.WEBHOOK_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify(body)
+    });
+    const out = await res.json();
+
+    if (cheatReason.indexOf("DISKUALIFIKASI") !== -1) {
+      isSessionLocked = false;
+      isBatteryCompleted = true;
+      alert("SESI DIDISKUALIFIKASI: Anda telah melakukan 3 kali pelanggaran berpindah tab/layar. Hasil tercatat GAGAL.");
+      location.reload();
+      return;
+    }
+
+    currentStepIdx++;
+    updateStepperUI();
+
+    if (currentStepIdx < CFG.BATTERY_ORDER.length) {
+      openIntermissionScreen(CFG.BATTERY_ORDER[currentStepIdx], true);
+    } else {
+      isBatteryCompleted = true;
+      isSessionLocked = false;
+      document.getElementById("doneName").textContent = candidateBio.nama;
+      document.getElementById("doneToken").textContent = activeToken;
+      document.getElementById("sessionControls").classList.add("hidden");
+      showScreen("screen-complete");
+    }
+  } catch (err) {
+    alert("Kendala jaringan saat mengirim jawaban. Mencoba ulang dalam 3 detik...");
+    setTimeout(() => submitModuleToServer(modCode, extraPayload, cheatReason), 3000);
+  } finally {
+    setLoading(false);
+  }
+}
+
+function abortAndFailSession(isManualLogout = false) {
+  if (!isSessionLocked || isBatteryCompleted) return;
+
+  if (isManualLogout) {
+    const ok = confirm(
+      "PERINGATAN KERAS!\n\nJika Anda logout/keluar sekarang, token Anda langsung HANGUS dan seluruh hasil asesmen Anda dinyatakan GAGAL meskipun sudah menyelesaikan sebagian tes.\n\nYakin ingin keluar dan dianggap GAGAL?"
+    );
+    if (!ok) return;
+  }
+
+  isSessionLocked = false;
+  isModuleActive = false;
+  const payload = JSON.stringify({
+    action: "ABORT_SESSION",
+    token: activeToken,
+    biodata: candidateBio,
+    completedCount: currentStepIdx,
+    stoppedAt: CFG.BATTERY_ORDER[currentStepIdx] || "Selesai",
+    strikes: cheatStrikes
+  });
+
+  navigator.sendBeacon(CFG.WEBHOOK_URL, payload);
+
+  if (isManualLogout) {
+    alert("Sesi ditutup. Status asesmen Anda tercatat GAGAL di sistem HRD.");
+    location.reload();
+  }
+}
+
+window.addEventListener("beforeunload", () => { isPageUnloading = true; });
+window.addEventListener("pagehide", () => { abortAndFailSession(false); });
+
+// Deteksi perpindahan tab / aplikasi (3-Strike Anti-Cheat)
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden || isPageUnloading || !isSessionLocked || isBatteryCompleted) return;
+  if (Date.now() < graceUntil) return;
+
+  cheatStrikes++;
+  document.getElementById("strikeBadge").textContent = `Strike: ${cheatStrikes}/${CFG.MAX_STRIKES}`;
+
+  if (cheatStrikes >= CFG.MAX_STRIKES) {
+    const activeMod = CFG.BATTERY_ORDER[currentStepIdx];
+    if (window._forceAutoSubmitCurrent) {
+      window._forceAutoSubmitCurrent("DISKUALIFIKASI (3 Strikes)");
+    } else {
+      submitModuleToServer(activeMod, {}, "DISKUALIFIKASI (3 Strikes)");
+    }
+  } else {
+    alert(`PERINGATAN PELANGGARAN (${cheatStrikes}/${CFG.MAX_STRIKES})!\n\nDilarang berpindah tab atau keluar dari jendela tes. Pada pelanggaran ke-3, tes otomatis dihentikan dan dinyatakan GAGAL.`);
+  }
+});
+
+/* ============================================================================
+ * 4. RENDERER MODUL 1: PAPI KOSTICK (90 PASANG A/B)
+ * ==========================================================================*/
+function renderPapiModule() {
+  const items = (window.MODUL_PAPI && window.MODUL_PAPI.items) || Array.from({ length: 90 }, (_, i) => ({
+    no: i + 1,
+    a: `[Placeholder Soal PAPI #${i + 1} — Pernyataan A]`,
+    b: `[Placeholder Soal PAPI #${i + 1} — Pernyataan B]`
+  }));
+
+  const answers = {};
+  let page = 0;
+  const perPage = 10;
+  const totalPages = Math.ceil(items.length / perPage);
+  let remSec = CFG.MODULES.PAPI.durationSec;
+
+  const updateHeader = () => {
+    const done = Object.keys(answers).length;
+    document.getElementById("runProgressText").textContent = `Terisi: ${done} / ${items.length}`;
+  };
+
+  window._forceAutoSubmitCurrent = (reason) => {
+    submitModuleToServer("PAPI", { answersJSON: JSON.stringify(answers) }, reason);
+  };
+
+  activeTimer = setInterval(() => {
+    remSec--;
+    document.getElementById("runTimerBox").textContent = formatMMSS(remSec);
+    if (remSec <= 0) window._forceAutoSubmitCurrent("Waktu Habis");
+  }, 1000);
+
+  function drawPage() {
+    updateHeader();
+    const slice = items.slice(page * perPage, (page + 1) * perPage);
+    const stage = document.getElementById("moduleStage");
+    stage.innerHTML = `
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 text-xs">
+          <span class="font-bold text-slate-700">Halaman ${page + 1} dari ${totalPages} (Nomor ${page * perPage + 1} – ${Math.min((page + 1) * perPage, items.length)})</span>
+          <div class="flex flex-wrap gap-1">
+            ${Array.from({ length: totalPages }, (_, p) => `
+              <button type="button" onclick="window._papiGo(${p})"
+                      class="w-7 h-7 rounded text-xs font-bold ${p === page ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${p + 1}</button>
+            `).join("")}
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          ${slice.map(it => {
+            const pick = answers[it.no] || "";
+            return `
+              <div class="p-3.5 rounded-xl border ${pick ? 'border-blue-200 bg-blue-50/30' : 'border-slate-200'}">
+                <div class="text-xs font-bold text-slate-400 mb-2 mono">Nomor #${it.no}</div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+                  <button type="button" onclick="window._papiPick(${it.no}, 'A')"
+                          class="text-left p-3 rounded-lg border transition flex items-start gap-2.5 ${pick === 'A' ? 'bg-blue-600 text-white border-blue-600 font-semibold' : 'bg-white hover:bg-slate-50 border-slate-300 text-slate-800'}">
+                    <span class="font-bold mono">A.</span><span>${it.a}</span>
+                  </button>
+                  <button type="button" onclick="window._papiPick(${it.no}, 'B')"
+                          class="text-left p-3 rounded-lg border transition flex items-start gap-2.5 ${pick === 'B' ? 'bg-blue-600 text-white border-blue-600 font-semibold' : 'bg-white hover:bg-slate-50 border-slate-300 text-slate-800'}">
+                    <span class="font-bold mono">B.</span><span>${it.b}</span>
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+
+        <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+          <button type="button" ${page === 0 ? 'disabled' : ''} onclick="window._papiGo(${page - 1})"
+                  class="px-4 py-2 rounded-lg border border-slate-300 text-xs font-semibold disabled:opacity-40">← Sebelumnya</button>
+          ${page < totalPages - 1
+            ? `<button type="button" onclick="window._papiGo(${page + 1})" class="px-5 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold">Berikutnya →</button>`
+            : `<button type="button" onclick="window._papiFinish()" class="px-6 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Selesai &amp; Lanjut Tes 2 (DISC) →</button>`}
+        </div>
+      </div>
+    `;
+  }
+
+  window._papiGo = p => { page = p; drawPage(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  window._papiPick = (no, val) => { answers[no] = val; drawPage(); };
+  window._papiFinish = () => {
+    const missing = items.filter(it => !answers[it.no]).map(it => it.no);
+    if (missing.length > 0) {
+      alert(`Masih ada ${missing.length} soal belum dijawab (Nomor: ${missing.slice(0, 10).join(", ")}...). Harap lengkapi semua nomor.`);
+      return;
+    }
+    window._forceAutoSubmitCurrent("Bersih");
+  };
+
+  drawPage();
+}
+
+/* ============================================================================
+ * 5. RENDERER MODUL 2: DISC (24 KOTAK MOST / LEAST — 7 MENIT)
+ * ==========================================================================*/
+function renderDiscModule() {
+  const items = (window.MODUL_DISC && window.MODUL_DISC.items) || Array.from({ length: 24 }, (_, i) => ({
+    id: i + 1,
+    rows: [
+      `[DISC #${i + 1} Baris 1]`,
+      `[DISC #${i + 1} Baris 2]`,
+      `[DISC #${i + 1} Baris 3]`,
+      `[DISC #${i + 1} Baris 4]`
+    ]
+  }));
+
+  const answers = {};
+  let remSec = CFG.MODULES.DISC.durationSec;
+
+  window._forceAutoSubmitCurrent = (reason) => {
+    submitModuleToServer("DISC", { answersJSON: JSON.stringify(answers) }, reason);
+  };
+
+  activeTimer = setInterval(() => {
+    remSec--;
+    document.getElementById("runTimerBox").textContent = formatMMSS(remSec);
+    if (remSec <= 0) window._forceAutoSubmitCurrent("Waktu Habis");
+  }, 1000);
+
+  function drawDisc() {
+    const completeCnt = items.filter(it => answers[it.id] && answers[it.id].mostIdx !== undefined && answers[it.id].leastIdx !== undefined).length;
+    document.getElementById("runProgressText").textContent = `Lengkap: ${completeCnt} / ${items.length}`;
+
+    document.getElementById("moduleStage").innerHTML = `
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        ${items.map(it => {
+          const st = answers[it.id] || {};
+          const isDone = st.mostIdx !== undefined && st.leastIdx !== undefined;
+          return `
+            <div class="bg-white rounded-xl border ${isDone ? 'border-emerald-300' : 'border-slate-200'} p-4">
+              <div class="flex items-center justify-between text-xs font-bold mb-2.5 pb-1.5 border-b border-slate-100">
+                <span class="text-slate-700 mono">Kelompok #${it.id}</span>
+                <span class="text-[11px] ${isDone ? 'text-emerald-600' : 'text-amber-600'}">${isDone ? '✓ Terisi' : 'Pilih P & K'}</span>
+              </div>
+              <table class="w-full text-xs">
+                <thead>
+                  <tr class="text-[10px] text-slate-400 uppercase">
+                    <th class="w-10 text-center pb-1">P (+)</th>
+                    <th class="w-10 text-center pb-1">K (-)</th>
+                    <th class="text-left pb-1 pl-2">Gambaran Diri</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${it.rows.map((txt, rIdx) => `
+                    <tr>
+                      <td class="py-2 text-center">
+                        <input type="radio" name="disc_m_${it.id}" ${st.mostIdx === rIdx ? 'checked' : ''}
+                               onchange="window._discPick(${it.id}, 'mostIdx', ${rIdx})" class="w-4 h-4 accent-emerald-600 cursor-pointer" />
+                      </td>
+                      <td class="py-2 text-center">
+                        <input type="radio" name="disc_l_${it.id}" ${st.leastIdx === rIdx ? 'checked' : ''}
+                               onchange="window._discPick(${it.id}, 'leastIdx', ${rIdx})" class="w-4 h-4 accent-rose-600 cursor-pointer" />
+                      </td>
+                      <td class="py-2 pl-2 text-slate-800">${txt}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          `;
+        }).join("")}
+      </div>
+      <div class="mt-6 bg-white rounded-xl border border-slate-200 p-4 flex items-center justify-between">
+        <span class="text-xs text-slate-500">Pastikan setiap kelompok memiliki 1 pilihan P dan 1 pilihan K.</span>
+        <button type="button" onclick="window._discFinish()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+          Selesai &amp; Lanjut Tes 3 (Kraepelin) →
+        </button>
+      </div>
+    `;
+  }
+
+  window._discPick = (id, key, rIdx) => {
+    if (!answers[id]) answers[id] = {};
+    const otherKey = key === "mostIdx" ? "leastIdx" : "mostIdx";
+    if (answers[id][otherKey] === rIdx) {
+      delete answers[id][otherKey]; // Cegah memilih baris sama untuk P & K
+    }
+    answers[id][key] = rIdx;
+    drawDisc();
+  };
+
+  window._discFinish = () => {
+    const incomplete = items.filter(it => !answers[it.id] || answers[it.id].mostIdx === undefined || answers[it.id].leastIdx === undefined);
+    if (incomplete.length > 0) {
+      alert(`Masih ada ${incomplete.length} kelompok DISC yang belum lengkap P dan K-nya (Nomor #${incomplete[0].id}).`);
+      return;
+    }
+    window._forceAutoSubmitCurrent("Bersih");
+  };
+
+  drawDisc();
+}
+
+/* ============================================================================
+ * 6. RENDERER MODUL 3: KRAEPELIN (50 LAJUR x 28 ANGKA, 15 DETIK/LAJUR)
+ * ==========================================================================*/
+function renderKraepelinModule() {
+  const colsCount = CFG.MODULES.KRAEPELIN.colsCount;
+  const rowsCount = CFG.MODULES.KRAEPELIN.rowsPerCol;
+  const secPerCol = CFG.MODULES.KRAEPELIN.secPerCol;
+
+  // Bangkitkan matriks angka acak (atau gunakan matriks standar dari plugin)
+  const matrix = (window.MODUL_KRAEPELIN && window.MODUL_KRAEPELIN.matrix) || Array.from({ length: colsCount }, () =>
+    Array.from({ length: rowsCount }, () => Math.floor(Math.random() * 9) + 1)
+  );
+
+  let colIdx = 0;
+  let pairIdx = 0; // 0 = pasangan paling bawah (baris 0 + baris 1), naik hingga rowsCount - 2
+  let colSec = secPerCol;
+  const colResults = Array.from({ length: colsCount }, () => ({ answered: 0, correct: 0, wrong: 0 }));
+
+  window._forceAutoSubmitCurrent = (reason) => {
+    document.removeEventListener("keydown", keyHandler);
+    submitModuleToServer("KRAEPELIN", { columns: colResults }, reason);
+  };
+
+  function inputDigit(digit) {
+    if (colIdx >= colsCount || pairIdx >= rowsCount - 1) return;
+    const colArr = matrix[colIdx];
+    const expected = (colArr[pairIdx] + colArr[pairIdx + 1]) % 10;
+    colResults[colIdx].answered++;
+    if (digit === expected) colResults[colIdx].correct++;
+    else colResults[colIdx].wrong++;
+
+    pairIdx++;
+    drawKraepelin();
+  }
+
+  function keyHandler(e) {
+    if (e.key >= "0" && e.key <= "9") {
+      e.preventDefault();
+      inputDigit(Number(e.key));
+    }
+  }
+  document.addEventListener("keydown", keyHandler);
+
+  activeTimer = setInterval(() => {
+    colSec--;
+    if (colSec <= 0) {
+      colIdx++;
+      pairIdx = 0;
+      colSec = secPerCol;
+      if (colIdx >= colsCount) {
+        window._forceAutoSubmitCurrent("Bersih");
+        return;
+      }
+    }
+    drawKraepelin();
+  }, 1000);
+
+  function drawKraepelin() {
+    document.getElementById("runProgressText").textContent = `Lajur: ${colIdx + 1} / ${colsCount}`;
+    document.getElementById("runTimerBox").textContent = `Lajur: ${colSec}d`;
+
+    const colArr = matrix[colIdx] || [];
+    // Tampilkan jendela 8 angka sekitar posisi aktif dari bawah ke atas
+    const startIdx = Math.max(0, pairIdx - 1);
+    const endIdx = Math.min(rowsCount - 1, startIdx + 7);
+    const visibleRows = [];
+    for (let r = endIdx; r >= startIdx; r--) {
+      const isBottomTarget = (r === pairIdx);
+      const isTopTarget = (r === pairIdx + 1);
+      visibleRows.push(`
+        <div class="flex items-center justify-center gap-3 py-1.5 px-6 rounded-lg ${isBottomTarget || isTopTarget ? 'bg-blue-600 text-white font-extrabold text-2xl shadow-xs' : 'text-slate-400 text-lg mono'}">
+          <span class="mono">${colArr[r]}</span>
+          ${isBottomTarget ? '<span class="text-[11px] font-normal bg-blue-800 px-2 py-0.5 rounded">+ atasnya</span>' : ''}
+        </div>
+      `);
+    }
+
+    document.getElementById("moduleStage").innerHTML = `
+      <div class="max-w-md mx-auto bg-white rounded-2xl border border-slate-200 p-6 text-center">
+        <div class="text-xs font-bold text-slate-500 mb-3">Jumlahkan 2 Angka Biru (Bawah + Atas) → Ketik Digit Satuan</div>
+        <div class="bg-slate-900 rounded-xl p-4 space-y-1 mb-5">
+          ${pairIdx >= rowsCount - 1
+            ? '<div class="py-12 text-emerald-400 font-bold text-sm">Lajur ini tuntas! Menunggu pergantian lajur...</div>'
+            : visibleRows.join("")}
+        </div>
+
+        <div class="grid grid-cols-5 gap-2 max-w-xs mx-auto">
+          ${[1,2,3,4,5,6,7,8,9,0].map(n => `
+            <button type="button" onclick="window._krpTap(${n})"
+                    class="py-3 rounded-xl bg-slate-100 hover:bg-blue-600 hover:text-white font-bold text-lg mono transition active:scale-95">${n}</button>
+          `).join("")}
+        </div>
+      </div>
+    `;
+  }
+
+  window._krpTap = n => inputDigit(n);
+  drawKraepelin();
+}
+
+/* ============================================================================
+ * 7. RENDERER MODUL 4: IST (9 SUBTES + FASE HAFALAN ME 3 MENIT)
+ * ==========================================================================*/
+function renderIstModule() {
+  const subtests = (window.MODUL_IST && window.MODUL_IST.subtests) || [
+    { code: "SE", name: "Melengkapi Kalimat (SE)", durationSec: 360, questions: [{ id: 1, q: "[Placeholder SE #1]", opts: ["A","B","C","D","E"], ans: "A" }] },
+    { code: "WA", name: "Melengkapi Kata (WA)", durationSec: 360, questions: [{ id: 1, q: "[Placeholder WA #1]", opts: ["A","B","C","D","E"], ans: "A" }] },
+    { code: "AN", name: "Persamaan Kata / Analogi (AN)", durationSec: 420, questions: [{ id: 1, q: "[Placeholder AN #1]", opts: ["A","B","C","D","E"], ans: "A" }] },
+    { code: "GE", name: "Sifat yang Dimiliki Bersama (GE)", durationSec: 480, isTextInput: true, questions: [{ id: 1, q: "[Placeholder GE #1: Mawar - Melati]", keys2: ["bunga"], keys1: ["tanaman"] }] },
+    { code: "RA", name: "Berhitung Praktis (RA)", durationSec: 600, questions: [{ id: 1, q: "[Placeholder RA #1]", opts: ["A","B","C","D","E"], ans: "A" }] },
+    { code: "ZR", name: "Deret Angka (ZR)", durationSec: 600, questions: [{ id: 1, q: "[Placeholder ZR #1]", opts: ["A","B","C","D","E"], ans: "A" }] },
+    { code: "FA", name: "Memilih Bentuk (FA)", durationSec: 420, questions: [{ id: 1, q: "[Placeholder FA #1]", opts: ["A","B","C","D","E"], ans: "A" }] },
+    { code: "WU", name: "Latihan Kubus (WU)", durationSec: 540, questions: [{ id: 1, q: "[Placeholder WU #1]", opts: ["A","B","C","D","E"], ans: "A" }] },
+    { code: "ME", name: "Mengingat Kata (ME)", durationSec: 360, memorizeSec: 180, memorizeBoard: "BUNGA: Soka, Larat, Flamboyan, Yasmin, Dahlia | PERKAKAS: Wajan, Jarum, Kikir, Cangkul, Palu", questions: [{ id: 1, q: "[Placeholder ME #1: Kata yang berawalan F adalah nama...]", opts: ["Bunga","Perkakas","Burung","Kesenian","Binatang"], ans: "Bunga" }] }
+  ];
+
+  let subIdx = 0;
+  let inMemorizePhase = false;
+  let subSec = 0;
+  const userAnswers = {}; // { SE: { 1: "A" }, GE: { 1: "bunga" } }
+  const subtestRW = {};
+
+  function computeSubtestRW(st) {
+    const ansMap = userAnswers[st.code] || {};
+    let rw = 0;
+    st.questions.forEach(q => {
+      const val = (ansMap[q.id] || "").toString().trim().toLowerCase();
+      if (!val) return;
+      if (st.isTextInput) {
+        if ((q.keys2 || []).some(k => val.includes(k.toLowerCase()))) rw += 2;
+        else if ((q.keys1 || []).some(k => val.includes(k.toLowerCase()))) rw += 1;
+      } else {
+        if (val === (q.ans || "").toString().trim().toLowerCase()) rw += 1;
+      }
+    });
+    subtestRW[st.code] = rw;
+  }
+
+  window._forceAutoSubmitCurrent = (reason) => {
+    subtests.forEach(st => computeSubtestRW(st));
+    submitModuleToServer("IST", {
+      subtestRW: subtestRW,
+      geTextJSON: JSON.stringify(userAnswers["GE"] || {}),
+      answersJSON: JSON.stringify(userAnswers)
+    }, reason);
+  };
+
+  function startSubtest(idx) {
+    clearInterval(activeTimer);
+    if (idx >= subtests.length) {
+      window._forceAutoSubmitCurrent("Bersih");
+      return;
+    }
+    subIdx = idx;
+    const st = subtests[subIdx];
+    if (!userAnswers[st.code]) userAnswers[st.code] = {};
+
+    if (st.memorizeSec && !st._memorizedDone) {
+      inMemorizePhase = true;
+      subSec = st.memorizeSec;
+    } else {
+      inMemorizePhase = false;
+      subSec = st.durationSec;
+    }
+
+    activeTimer = setInterval(() => {
+      subSec--;
+      document.getElementById("runTimerBox").textContent = formatMMSS(subSec);
+      if (subSec <= 0) {
+        if (inMemorizePhase) {
+          st._memorizedDone = true;
+          startSubtest(subIdx);
+        } else {
+          computeSubtestRW(st);
+          startSubtest(subIdx + 1);
+        }
+      }
+    }, 1000);
+
+    drawIst();
+  }
+
+  function drawIst() {
+    const st = subtests[subIdx];
+    document.getElementById("runProgressText").textContent = `Subtes ${subIdx + 1}/9: ${st.code}`;
+    document.getElementById("runTimerBox").textContent = formatMMSS(subSec);
+
+    if (inMemorizePhase) {
+      document.getElementById("moduleStage").innerHTML = `
+        <div class="max-w-2xl mx-auto bg-white rounded-2xl border border-amber-300 p-6">
+          <div class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold inline-block mb-2">FASE HAFALAN SUBTES ME (3 MENIT)</div>
+          <h3 class="text-lg font-bold text-slate-900">Hafalkan Daftar Kata Berikut Sebelum Soal Dibuka</h3>
+          <div class="mt-4 p-5 rounded-xl bg-slate-900 text-white text-sm leading-relaxed whitespace-pre-line font-medium">
+            ${st.memorizeBoard}
+          </div>
+          <div class="mt-5 text-right">
+            <button type="button" onclick="window._istSkipMem()" class="px-5 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold">
+              Saya Sudah Hafal, Buka Soal ME →
+            </button>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    document.getElementById("moduleStage").innerHTML = `
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+          <h3 class="font-bold text-sm text-slate-900">${st.name}</h3>
+          <button type="button" onclick="window._istNextSub()" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">
+            ${subIdx < subtests.length - 1 ? 'Lanjut Subtes Berikutnya →' : 'Selesai Seluruh Tes (4/4) ✓'}
+          </button>
+        </div>
+
+        <div class="space-y-3">
+          ${st.questions.map(q => {
+            const cur = userAnswers[st.code][q.id] || "";
+            return `
+              <div class="p-3.5 rounded-xl border border-slate-200 text-xs">
+                <div class="font-semibold text-slate-800 mb-2.5"><span class="mono text-blue-600 mr-1.5">#${q.id}</span> ${q.q}</div>
+                ${st.isTextInput
+                  ? `<input type="text" value="${cur}" oninput="window._istType('${st.code}', ${q.id}, this.value)" placeholder="Ketik jawaban singkat Anda..." class="w-full sm:w-80 px-3 py-2 rounded-lg border border-slate-300 focus:border-blue-600 focus:outline-none" />`
+                  : `<div class="flex flex-wrap gap-2">
+                      ${q.opts.map(opt => `
+                        <button type="button" onclick="window._istPick('${st.code}', ${q.id}, '${opt.replace(/'/g, "\\'")}')"
+                                class="px-3.5 py-2 rounded-lg border font-medium transition ${cur === opt ? 'bg-blue-600 text-white border-blue-600 font-bold' : 'bg-white hover:bg-slate-50 border-slate-300 text-slate-700'}">${opt}</button>
+                      `).join("")}
+                    </div>`}
+              </div>
+            `;
+          }).join("")}
+        </div>
+      </div>
+    `;
+  }
+
+  window._istPick = (code, qid, val) => { userAnswers[code][qid] = val; drawIst(); };
+  window._istType = (code, qid, val) => { userAnswers[code][qid] = val; };
+  window._istSkipMem = () => { subtests[subIdx]._memorizedDone = true; startSubtest(subIdx); };
+  window._istNextSub = () => {
+    computeSubtestRW(subtests[subIdx]);
+    startSubtest(subIdx + 1);
+  };
+
+  startSubtest(0);
+}
+</script>
+</body>
+</html>
