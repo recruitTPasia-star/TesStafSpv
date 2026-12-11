@@ -26,7 +26,7 @@
   <script src="modul_papi.js" defer></script>
   <script src="modul_disc.js" defer></script>
   <script src="modul_kraepelin.js" defer></script>
-  <script src="bank_soal.js" defer></script>
+  <script src="modul_ist.js" defer></script>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -49,14 +49,17 @@
         <div class="w-9 h-9 rounded-lg bg-emerald-600 flex items-center justify-center font-extrabold text-sm tracking-wider shrink-0">SPV</div>
         <div class="truncate">
           <div class="font-bold text-sm sm:text-base truncate">Portal Asesmen Terpadu — Staff &amp; Supervisor</div>
-          <div class="text-[11px] text-slate-400 truncate">1 Token Sesi • PAPI → DISC → Kraepelin → IST</div>
+          <div class="text-[11px] text-slate-400 truncate">1 Token Sesi • Galeri 4 Modul Wajib</div>
         </div>
       </div>
 
       <div id="sessionControls" class="hidden items-center gap-2.5 shrink-0">
-        <div class="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-xs">
+        <div class="hidden md:flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-xs">
           <span class="text-slate-400">Token:</span>
           <span id="hdrToken" class="font-bold mono text-emerald-400">-</span>
+        </div>
+        <div id="hdrProgressBadge" class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-semibold mono">
+          0/4 Selesai
         </div>
         <div id="strikeBadge" class="px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-semibold mono">
           Strike: 0/3
@@ -67,31 +70,9 @@
         </button>
       </div>
     </div>
-
-    <!-- Stepper 4 Modul -->
-    <div id="batteryStepper" class="hidden bg-slate-800/90 border-t border-slate-700/80">
-      <div class="max-w-6xl mx-auto px-4 py-2 grid grid-cols-4 gap-2 text-xs">
-        <div id="stepBadge-PAPI" class="flex items-center gap-2 px-2.5 py-1 rounded bg-slate-700/50 text-slate-300">
-          <span class="w-5 h-5 rounded-full bg-slate-600 text-white flex items-center justify-center text-[11px] font-bold">1</span>
-          <span class="truncate font-medium">PAPI (15m)</span>
-        </div>
-        <div id="stepBadge-DISC" class="flex items-center gap-2 px-2.5 py-1 rounded bg-slate-700/50 text-slate-300">
-          <span class="w-5 h-5 rounded-full bg-slate-600 text-white flex items-center justify-center text-[11px] font-bold">2</span>
-          <span class="truncate font-medium">DISC (7m)</span>
-        </div>
-        <div id="stepBadge-KRAEPELIN" class="flex items-center gap-2 px-2.5 py-1 rounded bg-slate-700/50 text-slate-300">
-          <span class="w-5 h-5 rounded-full bg-slate-600 text-white flex items-center justify-center text-[11px] font-bold">3</span>
-          <span class="truncate font-medium">Kraepelin</span>
-        </div>
-        <div id="stepBadge-IST" class="flex items-center gap-2 px-2.5 py-1 rounded bg-slate-700/50 text-slate-300">
-          <span class="w-5 h-5 rounded-full bg-slate-600 text-white flex items-center justify-center text-[11px] font-bold">4</span>
-          <span class="truncate font-medium">IST (9 Subtes)</span>
-        </div>
-      </div>
-    </div>
   </header>
 
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
 
     <!-- STEP 1: TOKEN GATE -->
     <section id="screen-token" class="screen active max-w-md mx-auto mt-8">
@@ -99,7 +80,7 @@
         <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-extrabold text-xl mb-4">🔑</div>
         <h1 class="text-xl font-bold text-slate-900">Verifikasi Token Asesmen</h1>
         <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
-          Masukkan kode token <strong>STF-XXXXXX</strong> dari HRD. Token berlaku untuk <strong>1 kali sesi penuh</strong> (PAPI, DISC, Kraepelin, dan IST berurutan).
+          Masukkan kode token <strong>STF-XXXXXX</strong> dari HRD. Satu token digunakan untuk membuka seluruh galeri 4 modul asesmen dalam <strong>1 kali sesi penuh</strong>.
         </p>
 
         <div class="mt-5">
@@ -121,14 +102,14 @@
           <div class="font-bold mb-1">Sesi Aktif Terdeteksi (Pemulihan Refresh)</div>
           <p id="resumeText" class="mb-3"></p>
           <button type="button" onclick="resumeLocalSession()" class="w-full py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold">
-            Lanjutkan Modul Berjalan →
+            Kembali ke Galeri Modul →
           </button>
         </div>
 
         <div class="mt-5 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 space-y-1">
           <div class="font-bold">⚠️ Ketentuan Sesi 1x Duduk:</div>
-          <p>• Siapkan waktu luang <strong>± 105 menit</strong> dengan laptop/PC & koneksi stabil.</p>
-          <p>• Keluar/logout sebelum tes ke-4 selesai otomatis menghanguskan token dan menandai hasil Anda <strong>GAGAL</strong> di sistem HRD.</p>
+          <p>• Anda bebas memilih urutan pengerjaan di Galeri, namun <strong>seluruh 4 tes wajib diselesaikan</strong>.</p>
+          <p>• Keluar/logout sebelum keempat modul berstatus <strong>COMPLETED</strong> otomatis menghanguskan token dan menandai hasil Anda <strong>GAGAL</strong> di sistem HRD.</p>
         </div>
       </div>
     </section>
@@ -139,7 +120,7 @@
         <div class="flex items-center justify-between pb-4 border-b border-slate-100">
           <div>
             <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold">Data Diri Kandidat</span>
-            <h2 class="text-lg font-bold text-slate-900 mt-1">Lengkapi Identitas Anda</h2>
+            <h2 class="text-lg font-bold text-slate-900 mt-1">Lengkapi Identitas Anda (1x Pengisian)</h2>
           </div>
           <span id="bioTokenBadge" class="px-3 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold mono">-</span>
         </div>
@@ -199,79 +180,49 @@
           <div class="sm:col-span-2 mt-2 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900">
             <label class="flex items-start gap-2.5 cursor-pointer">
               <input type="checkbox" required class="mt-0.5 rounded border-rose-400" />
-              <span>Saya siap mengerjakan <strong>keempat tes (PAPI, DISC, Kraepelin, IST) sampai tuntas</strong> dalam satu kali sesi. Jika saya keluar/logout sebelum selesai 4/4, token hangus dan hasil saya dinyatakan <strong>GAGAL</strong>.</span>
+              <span>Saya siap menyelesaikan <strong>keempat modul asesmen (PAPI, DISC, Kraepelin, IST)</strong> dalam satu sesi. Saya memahami bahwa jika keluar/logout sebelum semua modul berstatus <strong>COMPLETED</strong>, token akan hangus dan hasil saya dinyatakan <strong>GAGAL</strong>.</span>
             </label>
           </div>
 
           <div class="sm:col-span-2 pt-2">
             <button type="submit" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition shadow-sm">
-              Kunci Sesi &amp; Masuk Tes 1 (PAPI Kostick) →
+              Kunci Sesi &amp; Buka Galeri Modul Asesmen →
             </button>
           </div>
         </form>
       </div>
     </section>
 
-    <!-- STEP 3: LAYAR JEDA & SIMULASI (TERMASUK 3 SIMULASI WAJIB KRAEPELIN) -->
-    <section id="screen-intermission" class="screen max-w-2xl mx-auto">
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
-        <div class="flex items-center justify-between gap-2 pb-4 border-b border-slate-100">
-          <div>
-            <span id="intStepBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">Tes 1 dari 4</span>
-            <h2 id="intTitle" class="text-xl font-bold text-slate-900 mt-1.5">Judul Modul</h2>
+    <!-- STEP 3: GALERI MODUL 2 KOLOM (BEBAS PILIH URUTAN + STATUS COMPLETED) -->
+    <section id="screen-hub" class="screen">
+      <!-- Banner Notifikasi Setelah 1 Modul Selesai -->
+      <div id="hubToast" class="hidden mb-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 text-xs font-semibold flex items-center justify-between">
+        <span id="hubToastText">✓ Modul selesai tersimpan!</span>
+        <button type="button" onclick="document.getElementById('hubToast').classList.add('hidden')" class="text-emerald-700 font-bold px-2">✕</button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- PANEL KIRI: GALERI 4 KOTAK MODUL -->
+        <div class="lg:col-span-5 space-y-3">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+            <div class="flex items-center justify-between mb-2">
+              <h2 class="text-sm font-bold text-slate-900">Galeri Modul Asesmen</h2>
+              <span id="hubCountLabel" class="text-xs font-bold mono text-emerald-700">0 / 4 COMPLETED</span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div id="hubProgressBar" class="h-full bg-emerald-600 transition-all duration-300" style="width:0%"></div>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-2">
+              Pilih modul mana saja di bawah ini untuk memulai. Urutan pengerjaan bebas, namun semua modul wajib <strong>COMPLETED</strong>.
+            </p>
           </div>
-          <div id="intAutoBox" class="hidden text-right">
-            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Jeda Istirahat</div>
-            <div id="intCountdown" class="text-lg font-bold mono text-amber-600">01:00</div>
-          </div>
+
+          <div id="hubCardList" class="space-y-2.5"></div>
         </div>
 
-        <p id="intSummary" class="text-sm text-slate-600 mt-4 leading-relaxed"></p>
-
-        <div class="mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200">
-          <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Petunjuk Pengerjaan:</div>
-          <ul id="intRules" class="space-y-1.5 text-xs text-slate-700 list-disc pl-4"></ul>
-        </div>
-
-        <!-- KOTAK SIMULASI WAJIB KHUSUS KRAEPELIN (7+8, 4+9, 5+2) -->
-        <div id="krpSimContainer" class="hidden mt-5 p-5 rounded-xl bg-emerald-50/50 border border-dashed border-emerald-600">
-          <div class="text-sm font-bold text-emerald-800 mb-1">💡 Simulasi Latihan Wajib Kraepelin</div>
-          <p class="text-xs text-slate-600 mb-4">Selesaikan <strong>3 contoh penjumlahan</strong> di bawah ini dengan mengetikkan <u>digit satuannya</u> untuk mengaktifkan tombol mulai:</p>
-          <div class="flex justify-center gap-4 flex-wrap mb-3">
-            <div class="bg-white border-2 border-slate-200 rounded-xl px-5 py-3 text-center">
-              <div class="text-[10px] font-bold text-slate-400 mb-1">CONTOH 1</div>
-              <div class="text-2xl font-extrabold leading-none">7</div>
-              <div class="text-slate-400 text-sm">+</div>
-              <div class="text-2xl font-extrabold leading-none mb-2">8</div>
-              <input type="text" id="sim-1" class="sim-input" inputmode="numeric" maxlength="1" placeholder="?" oninput="this.value=this.value.replace(/[^0-9]/g,'');validateKrpSim()" />
-              <div id="sim-st-1" class="text-[11px] font-bold mt-1 min-h-[16px]"></div>
-            </div>
-            <div class="bg-white border-2 border-slate-200 rounded-xl px-5 py-3 text-center">
-              <div class="text-[10px] font-bold text-slate-400 mb-1">CONTOH 2</div>
-              <div class="text-2xl font-extrabold leading-none">4</div>
-              <div class="text-slate-400 text-sm">+</div>
-              <div class="text-2xl font-extrabold leading-none mb-2">9</div>
-              <input type="text" id="sim-2" class="sim-input" inputmode="numeric" maxlength="1" placeholder="?" oninput="this.value=this.value.replace(/[^0-9]/g,'');validateKrpSim()" />
-              <div id="sim-st-2" class="text-[11px] font-bold mt-1 min-h-[16px]"></div>
-            </div>
-            <div class="bg-white border-2 border-slate-200 rounded-xl px-5 py-3 text-center">
-              <div class="text-[10px] font-bold text-slate-400 mb-1">CONTOH 3</div>
-              <div class="text-2xl font-extrabold leading-none">5</div>
-              <div class="text-slate-400 text-sm">+</div>
-              <div class="text-2xl font-extrabold leading-none mb-2">2</div>
-              <input type="text" id="sim-3" class="sim-input" inputmode="numeric" maxlength="1" placeholder="?" oninput="this.value=this.value.replace(/[^0-9]/g,'');validateKrpSim()" />
-              <div id="sim-st-3" class="text-[11px] font-bold mt-1 min-h-[16px]"></div>
-            </div>
-          </div>
-          <div id="simFeedback" class="text-xs font-bold text-center min-h-[18px]"></div>
-        </div>
-
-        <div class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div class="text-xs text-slate-500">Dilarang berpindah tab / screenshot (Maks. 3 Strike).</div>
-          <button type="button" id="btnLaunchMod" onclick="launchCurrentModule()"
-                  class="w-full sm:w-auto px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-400 disabled:cursor-not-allowed text-white font-bold text-sm transition">
-            Mulai Mengerjakan →
-          </button>
+        <!-- PANEL KANAN: RINGKASAN BIODATA / LAYAR JEDA & SIMULASI MODUL TERPILIH -->
+        <div class="lg:col-span-7">
+          <div id="hubRightPanel" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-7"></div>
         </div>
       </div>
     </section>
@@ -280,7 +231,7 @@
     <section id="screen-runner" class="screen">
       <div class="bg-white rounded-xl border border-slate-200 px-4 py-3 mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div id="runStepTag" class="text-[11px] font-bold text-emerald-700 uppercase tracking-wider">Tes 1 dari 4</div>
+          <div id="runStepTag" class="text-[11px] font-bold text-emerald-700 uppercase tracking-wider">MODUL AKTIF</div>
           <h2 id="runTitle" class="text-base font-bold text-slate-900">Nama Tes</h2>
         </div>
         <div class="flex items-center gap-3">
@@ -291,18 +242,19 @@
       <div id="moduleStage"></div>
     </section>
 
-    <!-- STEP 5: SELESAI 4/4 -->
+    <!-- STEP 5: SELESAI LENGKAP 4/4 -->
     <section id="screen-complete" class="screen max-w-lg mx-auto mt-10">
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-8 text-center">
         <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl font-bold mx-auto mb-4">✓</div>
-        <h2 class="text-2xl font-bold text-slate-900">Rangkaian 4 Tes Selesai!</h2>
+        <h2 class="text-2xl font-bold text-slate-900">Seluruh 4 Modul COMPLETED!</h2>
         <p class="text-sm text-slate-600 mt-2 leading-relaxed">
-          Terima kasih, <strong id="doneName">Kandidat</strong>. Seluruh hasil asesmen (<strong>PAPI Kostick, DISC, Kraepelin, dan IST</strong>) telah tersimpan di sistem HRD.
+          Terima kasih, <strong id="doneName">Kandidat</strong>. Keempat modul asesmen (<strong>PAPI Kostick, DISC, Kraepelin, dan IST</strong>) telah berhasil direkam ke sistem HRD dan token sesi Anda telah ditutup secara resmi.
         </p>
         <div class="mt-6 p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1">
           <div>Status Sesi: <span class="font-bold text-emerald-600">SELESAI LENGKAP (4/4)</span></div>
           <div>Token: <span id="doneToken" class="font-bold mono">-</span> (VOID)</div>
         </div>
+        <p class="text-xs text-slate-400 mt-5">Anda dapat menutup halaman browser ini sekarang.</p>
       </div>
     </section>
 
@@ -319,11 +271,35 @@
 
 <script>
 const CFG = window.PORTAL_CONFIG;
-let activeToken = "", candidateBio = {}, currentStepIdx = 0;
+const IMG_DIR = "images/"; // Subfolder gambar PNG IST di GitHub
+
+function resolveImg(path) {
+  if (!path) return "";
+  if (path.startsWith("http") || path.startsWith(IMG_DIR)) return path;
+  return IMG_DIR + path;
+}
+
+function resolveHtmlImgs(html) {
+  if (!html) return "";
+  return html.replace(/src=(["'])(?!http|images\/)([^"']+\.(?:png|jpg|jpeg|webp))\1/gi, `src=$1${IMG_DIR}$2$1`);
+}
+
+// Ringkasan pendek tiap kartu di Galeri
+const CARD_SUBTITLES = {
+  PAPI: "90 Pasang Pernyataan A/B • 15 Menit",
+  DISC: "24 Kelompok Most / Least • 7 Menit",
+  KRAEPELIN: "50 Lajur Hitung Cepat • 12,5 Menit",
+  IST: "9 Subtes Kognitif (176 Soal) • ±60 Menit"
+};
+
+let activeToken = "", candidateBio = {};
+let completedModules = {}; // Contoh: { PAPI: true, DISC: true }
+let selectedHubMod = null; // Modul yang sedang diklik di Galeri
+let activeModuleCode = null; // Modul yang sedang dikerjakan sekarang
 let isSessionLocked = false, isModuleActive = false, isBatteryCompleted = false;
 let isPageUnloading = false, isGracePeriod = false, isStrikeCooldown = false;
 let cheatStrikes = 0, awayTimestamp = null;
-let activeTimer = null, intermissionTimer = null, audioCtx = null;
+let activeTimer = null, audioCtx = null;
 
 function showScreen(id) {
   document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
@@ -356,28 +332,21 @@ function playChime() {
     osc.connect(g); g.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + 0.25);
   } catch (e) {}
 }
+function getDoneCount() {
+  return CFG.BATTERY_ORDER.filter(c => completedModules[c]).length;
+}
 function saveLocalSession() {
   if (!activeToken || !isSessionLocked || isBatteryCompleted) return;
   localStorage.setItem("stf_active_session", JSON.stringify({
-    token: activeToken, bio: candidateBio, currentStepIdx, cheatStrikes
+    token: activeToken, bio: candidateBio, completedModules, cheatStrikes
   }));
 }
-function updateStepperUI() {
-  CFG.BATTERY_ORDER.forEach((code, idx) => {
-    const el = document.getElementById(`stepBadge-${code}`);
-    if (!el) return;
-    const dot = el.querySelector("span:first-child");
-    if (idx < currentStepIdx) {
-      el.className = "flex items-center gap-2 px-2.5 py-1 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-300";
-      dot.textContent = "✓"; dot.className = "w-5 h-5 rounded-full bg-emerald-500 text-slate-900 flex items-center justify-center text-[11px] font-bold";
-    } else if (idx === currentStepIdx) {
-      el.className = "flex items-center gap-2 px-2.5 py-1 rounded bg-blue-600/30 border border-blue-400/50 text-white";
-      dot.textContent = String(idx + 1); dot.className = "w-5 h-5 rounded-full bg-blue-500 text-white flex items-center justify-center text-[11px] font-bold";
-    } else {
-      el.className = "flex items-center gap-2 px-2.5 py-1 rounded bg-slate-700/50 text-slate-400";
-      dot.textContent = String(idx + 1); dot.className = "w-5 h-5 rounded-full bg-slate-600 text-white flex items-center justify-center text-[11px] font-bold";
-    }
-  });
+function updateTopBadges() {
+  const done = getDoneCount();
+  const total = CFG.BATTERY_ORDER.length;
+  document.getElementById("hdrToken").textContent = activeToken;
+  document.getElementById("hdrProgressBadge").textContent = `${done}/${total} Selesai`;
+  document.getElementById("strikeBadge").textContent = `Strike: ${cheatStrikes}/${CFG.MAX_STRIKES}`;
 }
 
 /* ============ PEMULIHAN KHUSUS REFRESH F5 ============ */
@@ -388,10 +357,11 @@ window.addEventListener("load", () => {
   if (saved) {
     try {
       const p = JSON.parse(saved);
-      if (p.token && p.currentStepIdx < CFG.BATTERY_ORDER.length) {
+      const doneCnt = CFG.BATTERY_ORDER.filter(c => p.completedModules && p.completedModules[c]).length;
+      if (p.token && doneCnt < CFG.BATTERY_ORDER.length) {
         document.getElementById("inputToken").value = p.token;
         document.getElementById("resumeText").innerHTML =
-          `Peserta: <strong>${p.bio.nama}</strong> (${p.token})<br>Lanjut di <strong>Tes ${p.currentStepIdx + 1}/4 (${CFG.BATTERY_ORDER[p.currentStepIdx]})</strong> | Strike: ${p.cheatStrikes}/${CFG.MAX_STRIKES}`;
+          `Peserta: <strong>${p.bio.nama}</strong> (${p.token})<br>Progres Galeri: <strong>${doneCnt}/4 COMPLETED</strong> | Strike: ${p.cheatStrikes || 0}/${CFG.MAX_STRIKES}`;
         document.getElementById("resumeBox").classList.remove("hidden");
       }
     } catch (e) {}
@@ -402,17 +372,15 @@ function resumeLocalSession() {
   const saved = JSON.parse(localStorage.getItem("stf_active_session") || "null");
   if (!saved) return;
   activeToken = saved.token;
-  candidateBio = saved.bio;
-  currentStepIdx = saved.currentStepIdx;
+  candidateBio = saved.bio || {};
+  completedModules = saved.completedModules || {};
   cheatStrikes = saved.cheatStrikes || 0;
   isSessionLocked = true;
-  document.getElementById("hdrToken").textContent = activeToken;
-  document.getElementById("strikeBadge").textContent = `Strike: ${cheatStrikes}/${CFG.MAX_STRIKES}`;
+  selectedHubMod = null;
   document.getElementById("sessionControls").classList.remove("hidden");
   document.getElementById("sessionControls").classList.add("flex");
-  document.getElementById("batteryStepper").classList.remove("hidden");
-  updateStepperUI();
-  openIntermissionScreen(CFG.BATTERY_ORDER[currentStepIdx], false);
+  updateTopBadges();
+  openHubScreen();
 }
 
 /* ============ TOKEN GATE & LOCK ON ENTRY ============ */
@@ -426,13 +394,12 @@ async function verifyToken() {
   try {
     const res = await fetch(`${CFG.WEBHOOK_URL}?token=${encodeURIComponent(raw)}`);
     const data = await res.json();
-    if (!data.valid) { errEl.textContent = data.message || "Token tidak valid / hangus."; errEl.classList.remove("hidden"); return; }
+    if (!data.valid) { errEl.textContent = data.message || "Token tidak valid / sudah hangus."; errEl.classList.remove("hidden"); return; }
     activeToken = data.token;
     document.getElementById("bioTokenBadge").textContent = activeToken;
-    document.getElementById("hdrToken").textContent = activeToken;
     showScreen("screen-biodata");
   } catch (e) {
-    errEl.textContent = "Gagal terhubung ke server HRD."; errEl.classList.remove("hidden");
+    errEl.textContent = "Gagal terhubung ke server HRD. Periksa koneksi internet Anda."; errEl.classList.remove("hidden");
   } finally { setLoading(false); }
 }
 
@@ -448,81 +415,211 @@ async function submitBiodataAndLock(e) {
     usia: Number(document.getElementById("bioUsia").value),
     pendidikan: document.getElementById("bioPendidikan").value
   };
-  setLoading(true, "Mengunci sesi 4-in-1 di server...");
+  setLoading(true, "Mengunci sesi 1x duduk & membuka Galeri...");
   try {
     await fetch(CFG.WEBHOOK_URL, {
       method: "POST", headers: { "Content-Type": "text/plain" },
       body: JSON.stringify({ action: "START_SESSION", token: activeToken, biodata: candidateBio })
     });
     isSessionLocked = true;
-    currentStepIdx = 0;
+    completedModules = {};
+    selectedHubMod = null;
     triggerGrace();
     saveLocalSession();
     document.getElementById("sessionControls").classList.remove("hidden");
     document.getElementById("sessionControls").classList.add("flex");
-    document.getElementById("batteryStepper").classList.remove("hidden");
-    updateStepperUI();
-    openIntermissionScreen(CFG.BATTERY_ORDER[0], false);
+    updateTopBadges();
+    openHubScreen();
   } catch (err) {
-    alert("Gagal mengunci sesi: " + err.message);
+    alert("Gagal mengunci sesi ke server: " + err.message);
   } finally { setLoading(false); }
 }
 
-/* ============ INTERMISSION & SIMULASI KRAEPELIN ============ */
-function openIntermissionScreen(modCode, autoWait = true) {
-  clearInterval(activeTimer); clearInterval(intermissionTimer);
-  isModuleActive = false; triggerGrace();
-  const meta = CFG.MODULES[modCode];
-  document.getElementById("intStepBadge").textContent = meta.stepLabel;
-  document.getElementById("intTitle").textContent = meta.title;
-  document.getElementById("intSummary").textContent = meta.summary;
-  document.getElementById("intRules").innerHTML = meta.rules.map(r => `<li>${r}</li>`).join("");
+/* ============ GALERI MODUL 2 KOLOM (HUB) ============ */
+function openHubScreen(toastMessage = "") {
+  clearInterval(activeTimer);
+  isModuleActive = false;
+  activeModuleCode = null;
+  triggerGrace();
+  updateTopBadges();
 
-  const simBox = document.getElementById("krpSimContainer");
-  const btnLaunch = document.getElementById("btnLaunchMod");
-  const autoBox = document.getElementById("intAutoBox");
-
-  if (modCode === "KRAEPELIN") {
-    simBox.classList.remove("hidden");
-    ["sim-1","sim-2","sim-3"].forEach(id => { const i = document.getElementById(id); i.value = ""; i.className = "sim-input"; });
-    ["sim-st-1","sim-st-2","sim-st-3"].forEach(id => document.getElementById(id).textContent = "");
-    document.getElementById("simFeedback").textContent = "";
-    btnLaunch.disabled = true;
-    autoBox.classList.add("hidden"); // Tidak auto-start sebelum simulasi selesai
+  const toastEl = document.getElementById("hubToast");
+  if (toastMessage) {
+    document.getElementById("hubToastText").textContent = toastMessage;
+    toastEl.classList.remove("hidden");
   } else {
-    simBox.classList.add("hidden");
-    btnLaunch.disabled = false;
-    if (autoWait) {
-      autoBox.classList.remove("hidden");
-      let w = 60;
-      document.getElementById("intCountdown").textContent = formatMMSS(w);
-      intermissionTimer = setInterval(() => {
-        w--; document.getElementById("intCountdown").textContent = formatMMSS(w);
-        if (w <= 0) { clearInterval(intermissionTimer); launchCurrentModule(); }
-      }, 1000);
-    } else {
-      autoBox.classList.add("hidden");
-    }
+    toastEl.classList.add("hidden");
   }
-  updateStepperUI();
-  showScreen("screen-intermission");
+
+  renderHub();
+  showScreen("screen-hub");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function selectHubModule(code) {
+  if (completedModules[code]) return; // Modul yang sudah COMPLETED tidak bisa dibuka lagi
+  selectedHubMod = code;
+  renderHub();
+}
+
+function clearHubSelection() {
+  selectedHubMod = null;
+  renderHub();
+}
+
+function renderHub() {
+  const done = getDoneCount();
+  const total = CFG.BATTERY_ORDER.length;
+  document.getElementById("hubCountLabel").textContent = `${done} / ${total} COMPLETED`;
+  document.getElementById("hubProgressBar").style.width = `${Math.round((done / total) * 100)}%`;
+
+  // 1. Render Daftar 4 Kartu Galeri (Panel Kiri)
+  document.getElementById("hubCardList").innerHTML = CFG.BATTERY_ORDER.map(code => {
+    const meta = CFG.MODULES[code];
+    const isDone = !!completedModules[code];
+    const isSel = (selectedHubMod === code && !isDone);
+
+    const cardStyle = isDone
+      ? "bg-emerald-50/70 border-emerald-300 opacity-85 cursor-not-allowed"
+      : isSel
+        ? "bg-white border-emerald-600 ring-2 ring-emerald-500/20 shadow-sm cursor-pointer"
+        : "bg-white border-slate-200 hover:border-emerald-400 hover:shadow-xs cursor-pointer";
+
+    const badgeHTML = isDone
+      ? `<span class="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold tracking-wide shrink-0">COMPLETED ✓</span>`
+      : isSel
+        ? `<span class="px-2.5 py-1 rounded-full bg-blue-100 text-blue-800 text-[10px] font-bold shrink-0">DIPILIH</span>`
+        : `<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold shrink-0">BELUM DIKERJAKAN</span>`;
+
+    return `
+      <div onclick="selectHubModule('${code}')" class="rounded-2xl border p-4 transition ${cardStyle}">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-sm font-bold ${isDone ? 'text-emerald-900' : 'text-slate-900'}">${meta.title}</div>
+            <div class="text-[11px] text-slate-500 mt-1">${CARD_SUBTITLES[code] || ""}</div>
+          </div>
+          ${badgeHTML}
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  // 2. Render Panel Kanan (Ringkasan Biodata ATAU Detail Modul Terpilih)
+  const rightEl = document.getElementById("hubRightPanel");
+  if (!selectedHubMod || completedModules[selectedHubMod]) {
+    rightEl.innerHTML = `
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold">Ringkasan Kandidat</span>
+          <h3 class="text-lg font-bold text-slate-900 mt-1">${candidateBio.nama || "-"}</h3>
+        </div>
+        <span class="px-3 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold mono">${activeToken}</span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 mt-4 text-xs">
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+          <div class="text-[10px] uppercase text-slate-400 font-bold">NIK</div>
+          <div class="font-semibold mono text-slate-800 mt-0.5">${candidateBio.nik || "-"}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+          <div class="text-[10px] uppercase text-slate-400 font-bold">Posisi Dilamar</div>
+          <div class="font-semibold text-slate-800 mt-0.5">${candidateBio.posisi || "-"}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+          <div class="text-[10px] uppercase text-slate-400 font-bold">Usia / Gender</div>
+          <div class="font-semibold text-slate-800 mt-0.5">${candidateBio.usia || "-"} Thn • ${candidateBio.gender || "-"}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+          <div class="text-[10px] uppercase text-slate-400 font-bold">Pendidikan</div>
+          <div class="font-semibold text-slate-800 mt-0.5">${candidateBio.pendidikan || "-"}</div>
+        </div>
+      </div>
+
+      <div class="mt-6 p-5 rounded-xl bg-blue-50/70 border border-blue-200 text-xs text-blue-900 leading-relaxed">
+        <div class="font-bold text-sm mb-1">👈 Pilih Modul di Galeri Sebelah Kiri</div>
+        <p>Klik salah satu modul yang berstatus <strong>BELUM DIKERJAKAN</strong> untuk membuka petunjuk pengerjaan. Anda bebas mengatur urutan dan beristirahat sejenak di halaman ini sebelum memulai tes berikutnya.</p>
+        <p class="mt-2 text-rose-700 font-semibold">⚠️ Jangan logout atau menutup browser sebelum seluruh 4/4 modul berstatus COMPLETED.</p>
+      </div>
+    `;
+    return;
+  }
+
+  // Jika ada modul yang sedang dipilih -> tampilkan layar instruksi & tombol mulai
+  const meta = CFG.MODULES[selectedHubMod];
+  const isKrp = (selectedHubMod === "KRAEPELIN");
+
+  rightEl.innerHTML = `
+    <div class="flex items-start justify-between gap-3 pb-4 border-b border-slate-100">
+      <div>
+        <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold">Persiapan &amp; Petunjuk Modul</span>
+        <h3 class="text-xl font-bold text-slate-900 mt-1">${meta.title}</h3>
+        <div class="text-xs text-slate-500 mt-0.5">${CARD_SUBTITLES[selectedHubMod] || ""}</div>
+      </div>
+      <button type="button" onclick="clearHubSelection()" class="text-xs font-semibold text-slate-400 hover:text-slate-700 px-2 py-1">✕ Batal</button>
+    </div>
+
+    <p class="text-sm text-slate-600 mt-4 leading-relaxed">${meta.summary}</p>
+
+    <div class="mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200">
+      <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Aturan Pengerjaan:</div>
+      <ul class="space-y-1.5 text-xs text-slate-700 list-disc pl-4">
+        ${meta.rules.map(r => `<li>${r}</li>`).join("")}
+      </ul>
+    </div>
+
+    ${isKrp ? `
+      <div class="mt-5 p-4 rounded-xl bg-emerald-50/50 border border-dashed border-emerald-600">
+        <div class="text-xs font-bold text-emerald-800 mb-1">💡 Simulasi Latihan Wajib Kraepelin</div>
+        <p class="text-[11px] text-slate-600 mb-3">Ketikkan <u>digit satuan</u> dari 3 contoh penjumlahan di bawah ini untuk mengaktifkan tombol Mulai:</p>
+        <div class="flex justify-center gap-3 flex-wrap mb-2">
+          <div class="bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-center">
+            <div class="text-[10px] font-bold text-slate-400">CONTOH 1</div>
+            <div class="text-xl font-extrabold leading-tight">7 + 8</div>
+            <input type="text" id="sim-1" class="sim-input mt-1.5" inputmode="numeric" maxlength="1" placeholder="?" oninput="this.value=this.value.replace(/[^0-9]/g,'');validateKrpSim()" />
+            <div id="sim-st-1" class="text-[10px] font-bold mt-1 min-h-[14px]"></div>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-center">
+            <div class="text-[10px] font-bold text-slate-400">CONTOH 2</div>
+            <div class="text-xl font-extrabold leading-tight">4 + 9</div>
+            <input type="text" id="sim-2" class="sim-input mt-1.5" inputmode="numeric" maxlength="1" placeholder="?" oninput="this.value=this.value.replace(/[^0-9]/g,'');validateKrpSim()" />
+            <div id="sim-st-2" class="text-[10px] font-bold mt-1 min-h-[14px]"></div>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-center">
+            <div class="text-[10px] font-bold text-slate-400">CONTOH 3</div>
+            <div class="text-xl font-extrabold leading-tight">5 + 2</div>
+            <input type="text" id="sim-3" class="sim-input mt-1.5" inputmode="numeric" maxlength="1" placeholder="?" oninput="this.value=this.value.replace(/[^0-9]/g,'');validateKrpSim()" />
+            <div id="sim-st-3" class="text-[10px] font-bold mt-1 min-h-[14px]"></div>
+          </div>
+        </div>
+        <div id="simFeedback" class="text-xs font-bold text-center min-h-[16px]"></div>
+      </div>
+    ` : ""}
+
+    <div class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-slate-100">
+      <div class="text-[11px] text-slate-500">Timer berjalan otomatis setelah tombol Mulai ditekan.</div>
+      <button type="button" id="btnLaunchMod" ${isKrp ? "disabled" : ""} onclick="launchSelectedModule()"
+              class="w-full sm:w-auto px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-400 disabled:cursor-not-allowed text-white font-bold text-sm transition shadow-sm">
+        Mulai Tes ${selectedHubMod} →
+      </button>
+    </div>
+  `;
 }
 
 function validateKrpSim() {
   const checks = [
-    { id: "sim-1", st: "sim-st-1", ans: "5", hint: "8+7=15 (5)", next: "sim-2" },
-    { id: "sim-2", st: "sim-st-2", ans: "3", hint: "9+4=13 (3)", next: "sim-3" },
-    { id: "sim-3", st: "sim-st-3", ans: "7", hint: "2+5=7 (7)", next: null }
+    { id: "sim-1", st: "sim-st-1", ans: "5", hint: "15 → 5", next: "sim-2" },
+    { id: "sim-2", st: "sim-st-2", ans: "3", hint: "13 → 3", next: "sim-3" },
+    { id: "sim-3", st: "sim-st-3", ans: "7", hint: "7 → 7", next: null }
   ];
   let ok = 0;
   checks.forEach(c => {
     const inp = document.getElementById(c.id), st = document.getElementById(c.st), v = inp.value.trim();
-    if (!v) { inp.className = "sim-input"; st.textContent = ""; }
+    if (!v) { inp.className = "sim-input mt-1.5"; st.textContent = ""; }
     else if (v === c.ans) {
-      inp.className = "sim-input correct"; st.textContent = "✅ Benar"; st.style.color = "#107c41"; ok++;
+      inp.className = "sim-input mt-1.5 correct"; st.textContent = "✅ Benar"; st.style.color = "#107c41"; ok++;
       if (c.next && !document.getElementById(c.next).value) document.getElementById(c.next).focus();
     } else {
-      inp.className = "sim-input wrong"; st.textContent = `❌ ${c.hint}`; st.style.color = "#dc2626";
+      inp.className = "sim-input mt-1.5 wrong"; st.textContent = `❌ ${c.hint}`; st.style.color = "#dc2626";
     }
   });
   const fb = document.getElementById("simFeedback");
@@ -532,16 +629,20 @@ function validateKrpSim() {
     btn.disabled = false;
   } else {
     btn.disabled = true;
-    fb.style.color = "#dc2626"; fb.textContent = "Isi ketiga contoh penjumlahan dengan digit satuannya.";
+    fb.style.color = "#dc2626"; fb.textContent = "Selesaikan ketiga contoh di atas dengan digit satuannya.";
   }
 }
 
-function launchCurrentModule() {
-  clearInterval(intermissionTimer);
-  const modCode = CFG.BATTERY_ORDER[currentStepIdx];
+function launchSelectedModule() {
+  if (!selectedHubMod || completedModules[selectedHubMod]) return;
+  const modCode = selectedHubMod;
   const meta = CFG.MODULES[modCode];
-  isModuleActive = true; triggerGrace();
-  document.getElementById("runStepTag").textContent = meta.stepLabel;
+
+  activeModuleCode = modCode;
+  isModuleActive = true;
+  triggerGrace();
+
+  document.getElementById("runStepTag").textContent = `MODUL AKTIF • ${modCode}`;
   document.getElementById("runTitle").textContent = meta.title;
   showScreen("screen-runner");
 
@@ -551,10 +652,13 @@ function launchCurrentModule() {
   else if (meta.type === "ist-battery") renderIstModule();
 }
 
+/* ============ SUBMIT SATU MODUL -> UPDATE GALERI / FINISH 4/4 ============ */
 async function submitModuleToServer(modCode, extraPayload, cheatReason = "Bersih") {
   clearInterval(activeTimer);
-  isModuleActive = false; triggerGrace();
-  setLoading(true, `Menyimpan hasil ${modCode} (${currentStepIdx + 1}/4)...`);
+  isModuleActive = false;
+  triggerGrace();
+
+  setLoading(true, `Menyimpan hasil ${modCode} ke server HRD...`);
   try {
     const body = Object.assign({
       action: "SUBMIT_MODULE", token: activeToken, biodata: candidateBio,
@@ -569,11 +673,16 @@ async function submitModuleToServer(modCode, extraPayload, cheatReason = "Bersih
       location.reload(); return;
     }
 
-    currentStepIdx++;
-    updateStepperUI();
-    if (currentStepIdx < CFG.BATTERY_ORDER.length) {
+    // Tandai modul ini COMPLETED
+    completedModules[modCode] = true;
+    selectedHubMod = null;
+    activeModuleCode = null;
+    updateTopBadges();
+
+    const doneCount = getDoneCount();
+    if (doneCount < CFG.BATTERY_ORDER.length) {
       saveLocalSession();
-      openIntermissionScreen(CFG.BATTERY_ORDER[currentStepIdx], true);
+      openHubScreen(`✓ Tes ${modCode} selesai dan tersimpan (${doneCount}/${CFG.BATTERY_ORDER.length} COMPLETED). Silakan pilih modul berikutnya di Galeri.`);
     } else {
       isBatteryCompleted = true; isSessionLocked = false;
       localStorage.removeItem("stf_active_session");
@@ -583,7 +692,7 @@ async function submitModuleToServer(modCode, extraPayload, cheatReason = "Bersih
       showScreen("screen-complete");
     }
   } catch (err) {
-    alert("Koneksi lambat, mencoba kirim ulang dalam 3 detik...");
+    alert("Koneksi lambat saat menyimpan hasil, mencoba kirim ulang dalam 3 detik...");
     setTimeout(() => submitModuleToServer(modCode, extraPayload, cheatReason), 3000);
   } finally { setLoading(false); }
 }
@@ -592,26 +701,27 @@ async function submitModuleToServer(modCode, extraPayload, cheatReason = "Bersih
 function abortAndFailSession(isManual = false) {
   if (!isSessionLocked || isBatteryCompleted) return;
   if (isManual) {
-    const ok = confirm("PERINGATAN KERAS!\n\nJika Anda logout sekarang, token langsung HANGUS dan asesmen dinyatakan GAGAL meskipun sudah menyelesaikan sebagian tes.\n\nYakin keluar dan dianggap GAGAL?");
+    const done = getDoneCount();
+    const ok = confirm(`PERINGATAN KERAS!\n\nBaru ${done} dari 4 modul yang selesai.\nJika Anda logout/keluar sekarang, token langsung HANGUS dan seluruh hasil asesmen Anda dinyatakan GAGAL.\n\nYakin ingin keluar dan dianggap GAGAL?`);
     if (!ok) return;
   }
   isSessionLocked = false; isModuleActive = false;
   localStorage.removeItem("stf_active_session");
   const payload = JSON.stringify({
     action: "ABORT_SESSION", token: activeToken, biodata: candidateBio,
-    completedCount: currentStepIdx, stoppedAt: CFG.BATTERY_ORDER[currentStepIdx] || "-", strikes: cheatStrikes
+    completedCount: getDoneCount(), stoppedAt: activeModuleCode || "Galeri Hub", strikes: cheatStrikes
   });
   navigator.sendBeacon(CFG.WEBHOOK_URL, payload);
-  if (isManual) { alert("Sesi ditutup dan tercatat GAGAL di sistem HRD."); location.reload(); }
+  if (isManual) { alert("Sesi ditutup. Status asesmen Anda tercatat GAGAL di sistem HRD."); location.reload(); }
 }
 
-/* ============ ANTI-CHEAT 3-STRIKE (STANDAR INDEX LAMA) ============ */
+/* ============ ANTI-CHEAT 3-STRIKE ============ */
 function registerViolation(reason) {
   if (isPageUnloading || isGracePeriod || !isModuleActive || isStrikeCooldown) return;
   isStrikeCooldown = true; setTimeout(() => { isStrikeCooldown = false; }, 2500);
 
   cheatStrikes = Math.min(cheatStrikes + 1, CFG.MAX_STRIKES);
-  document.getElementById("strikeBadge").textContent = `Strike: ${cheatStrikes}/${CFG.MAX_STRIKES}`;
+  updateTopBadges();
   saveLocalSession();
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText("").catch(() => {});
 
@@ -623,11 +733,11 @@ function registerViolation(reason) {
 
   if (cheatStrikes >= CFG.MAX_STRIKES) {
     title.textContent = `DISKUALIFIKASI (${cheatStrikes}/${CFG.MAX_STRIKES})`;
-    desc.innerHTML = `Terdeteksi 3x pelanggaran (<strong>${reason}</strong>). Sesi dihentikan & token hangus.`;
+    desc.innerHTML = `Terdeteksi 3x pelanggaran (<strong>${reason}</strong>). Sesi dihentikan &amp; token hangus.`;
     btn.textContent = "Tutup & Kirim Status";
     btn.onclick = () => { modal.classList.add("hidden"); modal.classList.remove("flex"); };
     if (window._forceAutoSubmitCurrent) window._forceAutoSubmitCurrent(`DISKUALIFIKASI: ${reason}`);
-    else submitModuleToServer(CFG.BATTERY_ORDER[currentStepIdx], {}, `DISKUALIFIKASI: ${reason}`);
+    else if (activeModuleCode) submitModuleToServer(activeModuleCode, {}, `DISKUALIFIKASI: ${reason}`);
   } else {
     title.textContent = `PERINGATAN KEAMANAN (${cheatStrikes}/${CFG.MAX_STRIKES})`;
     desc.innerHTML = `Terdeteksi: <strong>${reason}</strong>.<br><br>Pada pelanggaran ke-3, tes otomatis dihentikan dan dinyatakan <strong>GAGAL</strong>.`;
@@ -693,7 +803,7 @@ function renderPapiModule() {
           <button type="button" ${page===0?'disabled':''} onclick="window._papiGo(${page-1})" class="px-4 py-2 rounded-lg border text-xs font-semibold disabled:opacity-40">← Sebelumnya</button>
           ${page < totalPages - 1
             ? `<button type="button" onclick="window._papiGo(${page+1})" class="px-5 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold">Berikutnya →</button>`
-            : `<button type="button" onclick="window._papiFinish()" class="px-6 py-2.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">Selesai &amp; Lanjut Tes 2 (DISC) →</button>`}
+            : `<button type="button" onclick="window._papiFinish()" class="px-6 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Selesai &amp; Simpan PAPI ✓</button>`}
         </div>
       </div>`;
   }
@@ -735,7 +845,7 @@ function renderDiscModule() {
       </div>
       <div class="mt-6 bg-white rounded-xl border p-4 flex items-center justify-between">
         <span class="text-xs text-slate-500">Pastikan 24 kelompok memiliki 1 P dan 1 K.</span>
-        <button type="button" onclick="window._discFinish()" class="px-6 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Selesai &amp; Lanjut Tes 3 (Kraepelin) →</button>
+        <button type="button" onclick="window._discFinish()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Selesai &amp; Simpan DISC ✓</button>
       </div>`;
   }
   window._discPick = (id, k, rIdx) => {
@@ -862,12 +972,12 @@ function renderKraepelinModule() {
 }
 
 /* ============================================================================
- * RENDERER 4: IST (MEMBACA IST_DATA DARI bank_soal.js — 9 SUBTES, 176 SOAL)
+ * RENDERER 4: IST (MEMBACA IST_DATA DARI modul_ist.js & GAMBAR DI images/)
  * ==========================================================================*/
 function renderIstModule() {
   const subs = (typeof IST_DATA !== "undefined") ? IST_DATA : [];
-  let subIdx = 0, qIdx = 0, phase = "inst", remSec = 0; // phase: inst | mem | test
-  const userAnswers = {}; // { SE: { 0: "A" }, RA: { 0: [3,5] }, GE: { 0: "bunga" } }
+  let subIdx = 0, qIdx = 0, phase = "inst", remSec = 0;
+  const userAnswers = {};
 
   function calcAllRW() {
     const rw = { SE:0, WA:0, AN:0, GE:0, RA:0, ZR:0, FA:0, WU:0, ME:0 };
@@ -926,8 +1036,8 @@ function renderIstModule() {
           <h3 class="text-lg font-bold text-slate-900">${sub.name} (${sub.id})</h3>
           <span class="px-3 py-1 rounded-full bg-rose-50 text-rose-700 text-xs font-bold">Waktu: ${timeLabel}</span>
         </div>
-        ${sub.instructionImage ? `<img src="${sub.instructionImage}" class="w-full max-w-xl mx-auto mb-4 rounded-lg border" />` : ""}
-        <div class="text-sm text-slate-700 leading-relaxed space-y-2">${sub.instruction || ""}</div>
+        ${sub.instructionImage ? `<img src="${resolveImg(sub.instructionImage)}" class="w-full max-w-xl mx-auto mb-4 rounded-lg border" />` : ""}
+        <div class="text-sm text-slate-700 leading-relaxed space-y-2">${resolveHtmlImgs(sub.instruction || "")}</div>
         <div class="mt-6 text-right">
           <button type="button" onclick="window._istBegin()" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">
             ${sub.type === "memory" ? "Mulai Fase Hafalan 3 Menit →" : "Mulai Subtes Ini →"}
@@ -944,8 +1054,8 @@ function renderIstModule() {
     document.getElementById("moduleStage").innerHTML = `
       <div class="bg-white rounded-2xl border border-amber-300 p-6 max-w-3xl mx-auto text-center">
         <div class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold mb-2">FASE HAFALAN ME — 3 MENIT</div>
-        <h3 class="text-base font-bold text-slate-900 mb-4">Hafalkan Daftar Kata Berikut (Akan Tertutup Otomatis)</h3>
-        <img src="${sub.memoryImage || 'me_hafalan.png'}" class="w-full max-w-xl mx-auto rounded-lg border shadow-xs pointer-events-none" alt="Lembar Hafalan ME" />
+        <h3 class="text-base font-bold text-slate-900 mb-4">Hafalkan Daftar Kata Berikut (Otomatis Lanjut Saat Waktu Habis)</h3>
+        <img src="${resolveImg(sub.memoryImage || 'me_hafalan.png')}" class="w-full max-w-xl mx-auto rounded-lg border shadow-xs pointer-events-none" alt="Lembar Hafalan ME" />
         <div class="mt-5">
           <button type="button" onclick="window._istStartTest()" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">
             Saya Sudah Hafal, Buka Soal ME →
@@ -955,7 +1065,7 @@ function renderIstModule() {
     clearInterval(activeTimer);
     activeTimer = setInterval(() => {
       remSec--; document.getElementById("runTimerBox").textContent = formatMMSS(remSec);
-      if (remSec <= 0) startTestPhase();
+      if (remSec <= 0) startTestPhase(); // Langsung pindah tanpa pop-up alert
     }, 1000);
   }
 
@@ -1009,9 +1119,9 @@ function renderIstModule() {
           <span class="mono">Soal ${qIdx + 1} / ${sub.questions.length}</span>
         </div>
 
-        ${q.refImage ? `<div class="mb-4 p-3 rounded-xl bg-slate-50 border border-dashed text-center"><div class="text-[11px] font-bold text-slate-500 mb-2">PILIHAN RUJUKAN (A - E)</div><img src="${q.refImage}" class="max-w-full mx-auto rounded" /></div>` : ""}
+        ${q.refImage ? `<div class="mb-4 p-3 rounded-xl bg-slate-50 border border-dashed text-center"><div class="text-[11px] font-bold text-slate-500 mb-2">PILIHAN RUJUKAN (A - E)</div><img src="${resolveImg(q.refImage)}" class="max-w-full mx-auto rounded" /></div>` : ""}
         <div class="text-base font-semibold text-slate-900 mb-4 leading-relaxed">${q.q}</div>
-        ${q.image ? `<div class="mb-4 text-center"><img src="${q.image}" class="max-w-full max-h-64 mx-auto rounded-lg border" /></div>` : ""}
+        ${q.image ? `<div class="mb-4 text-center"><img src="${resolveImg(q.image)}" class="max-w-full max-h-64 mx-auto rounded-lg border" /></div>` : ""}
 
         <div class="mb-6">${inputHTML}</div>
 
@@ -1019,7 +1129,7 @@ function renderIstModule() {
           <button type="button" ${qIdx===0?'disabled':''} onclick="window._istMove(-1)" class="px-4 py-2 rounded-lg border text-xs font-semibold disabled:opacity-40">← Kembali</button>
           ${qIdx < sub.questions.length - 1
             ? `<button type="button" onclick="window._istMove(1)" class="px-5 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold">Selanjutnya →</button>`
-            : `<button type="button" onclick="window._istFinishSub()" class="px-6 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">${subIdx < subs.length - 1 ? 'Selesai Subtes Ini →' : 'Selesai Seluruh 4 Tes ✓'}</button>`}
+            : `<button type="button" onclick="window._istFinishSub()" class="px-6 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">${subIdx < subs.length - 1 ? 'Selesai Subtes Ini →' : 'Selesai &amp; Simpan IST ✓'}</button>`}
         </div>
 
         <div class="mt-5 pt-4 border-t flex flex-wrap gap-1.5">
@@ -1046,7 +1156,7 @@ function renderIstModule() {
   window._istMove = delta => { qIdx = Math.max(0, Math.min(subs[subIdx].questions.length - 1, qIdx + delta)); drawIstQ(); };
   window._istJump = i => { qIdx = i; drawIstQ(); };
   window._istFinishSub = () => {
-    if (confirm(subIdx < subs.length - 1 ? "Lanjut ke subtes IST berikutnya? Anda tidak dapat kembali ke subtes ini." : "Kirim seluruh hasil IST dan selesaikan sesi 4/4?")) {
+    if (confirm(subIdx < subs.length - 1 ? "Lanjut ke subtes IST berikutnya? Anda tidak dapat kembali ke subtes ini." : "Kirim seluruh hasil IST sekarang?")) {
       openSubtestInst(subIdx + 1);
     }
   };
