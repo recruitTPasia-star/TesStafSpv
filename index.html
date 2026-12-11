@@ -732,7 +732,7 @@ function registerViolation(reason) {
   const btn = document.getElementById("btn-strike-ack");
   modal.classList.remove("hidden"); modal.classList.add("flex");
 
-  if (cheatStrikes >= CFG.MAX_STRIKES) {
+if (cheatStrikes >= CFG.MAX_STRIKES) {
     title.textContent = `DISKUALIFIKASI (${cheatStrikes}/${CFG.MAX_STRIKES})`;
     desc.innerHTML = `Terdeteksi ${CFG.MAX_STRIKES}x pelanggaran (<strong>${reason}</strong>). Sesi dihentikan &amp; token hangus.`;
     btn.textContent = "Tutup & Kirim Status";
