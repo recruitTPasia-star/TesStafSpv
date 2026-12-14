@@ -979,9 +979,12 @@ function renderKraepelinModule() {
  * RENDERER 4: IST (MEMBACA IST_DATA DARI modul_ist.js & GAMBAR DI images/)
  * ==========================================================================*/
 function renderIstModule() {
-  const subs = (typeof IST_DATA !== "undefined") ? IST_DATA : [];
-  let subIdx = 0, qIdx = 0, phase = "inst", remSec = 0;
-  const userAnswers = {};
+  const subs = (typeof IST_DATA !== "undefined" && Array.isArray(IST_DATA)) ? IST_DATA : [];
+  if (subs.length === 0) {
+    alert("Bank soal IST (modul_ist.js) gagal dimuat. Pastikan koneksi stabil lalu coba lagi.");
+    openHubScreen();
+    return;
+  }
 
   function calcAllRW() {
     const rw = { SE:0, WA:0, AN:0, GE:0, RA:0, ZR:0, FA:0, WU:0, ME:0 };
