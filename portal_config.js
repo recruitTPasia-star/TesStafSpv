@@ -1,5 +1,5 @@
 window.PORTAL_CONFIG = {
-  APP_TITLE: "Portal Asesmen Terpadu — Staff & Supervisor",
+  APP_TITLE: "Portal Asesmen Terpadu",
   WEBHOOK_URL: "https://script.google.com/macros/s/AKfycbz-GYx4kQQkDu5Z5r2agUApEgasFnD78B7D4yakDuB-a5y_LHU_fL83gMH8PWInwYoUYA/exec",
   BATTERY_ORDER: ["PAPI", "DISC", "KRAEPELIN", "IST"],
   MAX_STRIKES: 10, // <-- Ubah dari 3 menjadi 10
