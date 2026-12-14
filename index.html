@@ -32,11 +32,11 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- MODAL PERINGATAN PELANGGARAN KEAMANAN (3-STRIKE) -->
+  <!-- MODAL PERINGATAN PELANGGARAN KEAMANAN -->
   <div id="strike-modal" class="fixed inset-0 z-50 hidden bg-slate-900/75 items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-7 text-center shadow-2xl">
       <div class="text-4xl mb-2">⚠️</div>
-      <h3 id="strike-title" class="text-rose-600 text-lg font-extrabold mb-2">PERINGATAN KEAMANAN (1/3)</h3>
+      <h3 id="strike-title" class="text-rose-600 text-lg font-extrabold mb-2">PERINGATAN KEAMANAN (1/10)</h3>
       <p id="strike-desc" class="text-slate-600 text-sm leading-relaxed mb-6"></p>
       <button type="button" id="btn-strike-ack" class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm">
         Saya Mengerti &amp; Lanjutkan
@@ -300,6 +300,7 @@ let activeToken = "", candidateBio = {};
 let completedModules = {}; // Contoh: { PAPI: true, DISC: true }
 let selectedHubMod = null; // Modul yang sedang diklik di Galeri
 let activeModuleCode = null; // Modul yang sedang dikerjakan sekarang
+let istDraft = null; // Autosave draf IST (subtes, nomor, fase, sisa waktu, jawaban)
 let isSessionLocked = false, isModuleActive = false, isBatteryCompleted = false;
 let isPageUnloading = false, isGracePeriod = false, isStrikeCooldown = false;
 let cheatStrikes = 0, awayTimestamp = null;
@@ -342,7 +343,7 @@ function getDoneCount() {
 function saveLocalSession() {
   if (!activeToken || !isSessionLocked || isBatteryCompleted) return;
   localStorage.setItem("stf_active_session", JSON.stringify({
-    token: activeToken, bio: candidateBio, completedModules, cheatStrikes
+    token: activeToken, bio: candidateBio, completedModules, cheatStrikes, istDraft
   }));
 }
 function updateTopBadges() {
@@ -364,8 +365,14 @@ window.addEventListener("load", () => {
       const doneCnt = CFG.BATTERY_ORDER.filter(c => p.completedModules && p.completedModules[c]).length;
       if (p.token && doneCnt < CFG.BATTERY_ORDER.length) {
         document.getElementById("inputToken").value = p.token;
+        const hasIstDraft = p.istDraft && !(p.completedModules && p.completedModules.IST);
+        const istInfo = hasIstDraft
+          ? `<br>Draf Aktif: <strong>IST Subtes ${(p.istDraft.subIdx || 0) + 1}/9</strong>`
+          : "";
         document.getElementById("resumeText").innerHTML =
-          `Peserta: <strong>${p.bio.nama}</strong> (${p.token})<br>Progres Galeri: <strong>${doneCnt}/4 COMPLETED</strong> | Strike: ${p.cheatStrikes || 0}/${CFG.MAX_STRIKES}`;
+          `Peserta: <strong>${p.bio.nama}</strong> (${p.token})<br>Progres Galeri: <strong>${doneCnt}/4 COMPLETED</strong> | Strike: ${p.cheatStrikes || 0}/${CFG.MAX_STRIKES}${istInfo}`;
+        const btnResume = document.querySelector("#resumeBox button");
+        if (btnResume) btnResume.textContent = hasIstDraft ? "Lanjutkan Tes IST Terakhir →" : "Kembali ke Galeri Modul →";
         document.getElementById("resumeBox").classList.remove("hidden");
       }
     } catch (e) {}
@@ -379,11 +386,20 @@ function resumeLocalSession() {
   candidateBio = saved.bio || {};
   completedModules = saved.completedModules || {};
   cheatStrikes = saved.cheatStrikes || 0;
+  istDraft = saved.istDraft || null;
   isSessionLocked = true;
   selectedHubMod = null;
+  triggerGrace();
   document.getElementById("sessionControls").classList.remove("hidden");
   document.getElementById("sessionControls").classList.add("flex");
   updateTopBadges();
+
+  // Jika sedang di tengah IST, langsung pulihkan ke subtes, nomor, jawaban & sisa waktu terakhir
+  if (istDraft && !completedModules["IST"]) {
+    selectedHubMod = "IST";
+    launchSelectedModule();
+    return;
+  }
   openHubScreen();
 }
 
@@ -428,6 +444,7 @@ async function submitBiodataAndLock(e) {
     isSessionLocked = true;
     completedModules = {};
     selectedHubMod = null;
+    istDraft = null;
     triggerGrace();
     saveLocalSession();
     document.getElementById("sessionControls").classList.remove("hidden");
@@ -671,14 +688,15 @@ async function submitModuleToServer(modCode, extraPayload, cheatReason = "Bersih
     await fetch(CFG.WEBHOOK_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(body) });
 
     if (cheatReason.indexOf("DISKUALIFIKASI") !== -1) {
-      isSessionLocked = false; isBatteryCompleted = true;
+      isSessionLocked = false; isBatteryCompleted = true; istDraft = null;
       localStorage.removeItem("stf_active_session");
-      alert("SESI DIDISKUALIFIKASI (3 Strikes). Token hangus dan hasil tercatat GAGAL.");
+      alert(`SESI DIDISKUALIFIKASI (${CFG.MAX_STRIKES} Strikes). Token hangus dan hasil tercatat GAGAL.`);
       location.reload(); return;
     }
 
-    // Tandai modul ini COMPLETED
+    // Tandai modul ini COMPLETED & hapus draf IST jika modul IST selesai
     completedModules[modCode] = true;
+    if (modCode === "IST") istDraft = null;
     selectedHubMod = null;
     activeModuleCode = null;
     updateTopBadges();
@@ -688,7 +706,7 @@ async function submitModuleToServer(modCode, extraPayload, cheatReason = "Bersih
       saveLocalSession();
       openHubScreen(`✓ Tes ${modCode} selesai dan tersimpan (${doneCount}/${CFG.BATTERY_ORDER.length} COMPLETED). Silakan pilih modul berikutnya di Galeri.`);
     } else {
-      isBatteryCompleted = true; isSessionLocked = false;
+      isBatteryCompleted = true; isSessionLocked = false; istDraft = null;
       localStorage.removeItem("stf_active_session");
       document.getElementById("doneName").textContent = candidateBio.nama;
       document.getElementById("doneToken").textContent = activeToken;
@@ -709,7 +727,7 @@ function abortAndFailSession(isManual = false) {
     const ok = confirm(`PERINGATAN KERAS!\n\nBaru ${done} dari 4 modul yang selesai.\nJika Anda logout/keluar sekarang, token langsung HANGUS dan seluruh hasil asesmen Anda dinyatakan GAGAL.\n\nYakin ingin keluar dan dianggap GAGAL?`);
     if (!ok) return;
   }
-  isSessionLocked = false; isModuleActive = false;
+  isSessionLocked = false; isModuleActive = false; istDraft = null;
   localStorage.removeItem("stf_active_session");
   const payload = JSON.stringify({
     action: "ABORT_SESSION", token: activeToken, biodata: candidateBio,
@@ -719,7 +737,7 @@ function abortAndFailSession(isManual = false) {
   if (isManual) { alert("Sesi ditutup. Status asesmen Anda tercatat GAGAL di sistem HRD."); location.reload(); }
 }
 
-/* ============ ANTI-CHEAT 3-STRIKE ============ */
+/* ============ ANTI-CHEAT (BACA MAX_STRIKES DARI CONFIG) ============ */
 function registerViolation(reason) {
   if (isPageUnloading || isGracePeriod || !isModuleActive || isStrikeCooldown) return;
   isStrikeCooldown = true; setTimeout(() => { isStrikeCooldown = false; }, 2500);
@@ -735,7 +753,7 @@ function registerViolation(reason) {
   const btn = document.getElementById("btn-strike-ack");
   modal.classList.remove("hidden"); modal.classList.add("flex");
 
-if (cheatStrikes >= CFG.MAX_STRIKES) {
+  if (cheatStrikes >= CFG.MAX_STRIKES) {
     title.textContent = `DISKUALIFIKASI (${cheatStrikes}/${CFG.MAX_STRIKES})`;
     desc.innerHTML = `Terdeteksi ${CFG.MAX_STRIKES}x pelanggaran (<strong>${reason}</strong>). Sesi dihentikan &amp; token hangus.`;
     btn.textContent = "Tutup & Kirim Status";
@@ -976,7 +994,7 @@ function renderKraepelinModule() {
 }
 
 /* ============================================================================
- * RENDERER 4: IST (MEMBACA IST_DATA DARI modul_ist.js & GAMBAR DI images/)
+ * RENDERER 4: IST (AUTOSAVE, RESUME REFRESH F5, & VALIDASI NOMOR KOSONG)
  * ==========================================================================*/
 function renderIstModule() {
   const subs = (typeof IST_DATA !== "undefined" && Array.isArray(IST_DATA)) ? IST_DATA : [];
@@ -986,9 +1004,26 @@ function renderIstModule() {
     return;
   }
 
-  let subIdx = 0, qIdx = 0, phase = "inst", remSec = 0;
-  const userAnswers = {};
-  
+  // Pulihkan state terakhir jika berasal dari refresh F5
+  let subIdx = (istDraft && Number.isInteger(istDraft.subIdx)) ? istDraft.subIdx : 0;
+  let qIdx = (istDraft && Number.isInteger(istDraft.qIdx)) ? istDraft.qIdx : 0;
+  let phase = (istDraft && istDraft.phase) ? istDraft.phase : "inst";
+  let remSec = (istDraft && typeof istDraft.remSec === "number") ? istDraft.remSec : 0;
+  const userAnswers = (istDraft && istDraft.userAnswers && typeof istDraft.userAnswers === "object")
+    ? istDraft.userAnswers
+    : {};
+
+  function persistIstProgress() {
+    istDraft = { subIdx, qIdx, phase, remSec, userAnswers };
+    saveLocalSession();
+  }
+
+  function isQuestionAnswered(sub, val) {
+    if (sub.type === "digit_select") return Array.isArray(val) && val.length > 0;
+    if (sub.type === "input") return typeof val === "string" && val.trim().length > 0;
+    return typeof val === "string" && val.trim() !== "";
+  }
+
   function calcAllRW() {
     const rw = { SE:0, WA:0, AN:0, GE:0, RA:0, ZR:0, FA:0, WU:0, ME:0 };
     subs.forEach(sub => {
@@ -1030,9 +1065,11 @@ function renderIstModule() {
   function openSubtestInst(idx) {
     clearInterval(activeTimer);
     if (idx >= subs.length) return window._forceAutoSubmitCurrent("Bersih");
-    subIdx = idx; qIdx = 0; phase = "inst";
+    subIdx = idx; qIdx = 0; phase = "inst"; remSec = 0;
     const sub = subs[subIdx];
     if (!userAnswers[sub.id]) userAnswers[sub.id] = {};
+    persistIstProgress();
+
     document.getElementById("runProgressText").textContent = `IST Subtes ${subIdx + 1}/9 (${sub.id})`;
     document.getElementById("runTimerBox").textContent = "--:--";
 
@@ -1056,10 +1093,15 @@ function renderIstModule() {
       </div>`;
   }
 
-  function startMemPhase() {
+  function startMemPhase(resumeSec) {
+    clearInterval(activeTimer);
     phase = "mem";
     const sub = subs[subIdx];
-    remSec = sub.durationMemorySec || 180;
+    remSec = (typeof resumeSec === "number") ? resumeSec : (sub.durationMemorySec || 180);
+    if (remSec <= 0) return startTestPhase();
+    persistIstProgress();
+
+    document.getElementById("runProgressText").textContent = `IST Subtes ${subIdx + 1}/9 (${sub.id}) • Hafalan`;
     document.getElementById("runTimerBox").textContent = formatMMSS(remSec);
     document.getElementById("moduleStage").innerHTML = `
       <div class="bg-white rounded-2xl border border-amber-300 p-6 max-w-3xl mx-auto text-center">
@@ -1072,22 +1114,33 @@ function renderIstModule() {
           </button>
         </div>
       </div>`;
-    clearInterval(activeTimer);
+
     activeTimer = setInterval(() => {
-      remSec--; document.getElementById("runTimerBox").textContent = formatMMSS(remSec);
+      remSec--;
+      document.getElementById("runTimerBox").textContent = formatMMSS(remSec);
+      persistIstProgress();
       if (remSec <= 0) startTestPhase(); // Langsung pindah tanpa pop-up alert
     }, 1000);
   }
 
-  function startTestPhase() {
+  function startTestPhase(resumeSec, resumeQIdx) {
     clearInterval(activeTimer);
-    phase = "test"; qIdx = 0;
+    phase = "test";
     const sub = subs[subIdx];
-    remSec = sub.durationSec;
+    if (!userAnswers[sub.id]) userAnswers[sub.id] = {};
+    qIdx = (typeof resumeQIdx === "number")
+      ? Math.max(0, Math.min(sub.questions.length - 1, resumeQIdx))
+      : 0;
+    remSec = (typeof resumeSec === "number") ? resumeSec : sub.durationSec;
+    if (remSec <= 0) return openSubtestInst(subIdx + 1);
+    persistIstProgress();
+
     document.getElementById("runTimerBox").textContent = formatMMSS(remSec);
     activeTimer = setInterval(() => {
-      remSec--; document.getElementById("runTimerBox").textContent = formatMMSS(remSec);
-      if (remSec <= 0) openSubtestInst(subIdx + 1);
+      remSec--;
+      document.getElementById("runTimerBox").textContent = formatMMSS(remSec);
+      persistIstProgress();
+      if (remSec <= 0) openSubtestInst(subIdx + 1); // Timer habis -> lanjut otomatis tanpa validasi kosong
     }, 1000);
     drawIstQ();
   }
@@ -1096,7 +1149,8 @@ function renderIstModule() {
     const sub = subs[subIdx], q = sub.questions[qIdx];
     const ansMap = userAnswers[sub.id];
     const curVal = ansMap[qIdx];
-    document.getElementById("runProgressText").textContent = `${sub.id} • Soal ${qIdx + 1} / ${sub.questions.length}`;
+    const answeredCount = sub.questions.filter((_, i) => isQuestionAnswered(sub, ansMap[i])).length;
+    document.getElementById("runProgressText").textContent = `${sub.id} • Soal ${qIdx + 1}/${sub.questions.length} (Terisi: ${answeredCount})`;
 
     let inputHTML = "";
     if (sub.type === "input") {
@@ -1126,7 +1180,7 @@ function renderIstModule() {
       <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 max-w-3xl mx-auto">
         <div class="flex justify-between items-center pb-3 mb-4 border-b text-xs font-bold text-slate-500">
           <span class="text-emerald-700">${sub.name} (${sub.id})</span>
-          <span class="mono">Soal ${qIdx + 1} / ${sub.questions.length}</span>
+          <span class="mono">Soal ${qIdx + 1} / ${sub.questions.length} • Terisi: ${answeredCount}/${sub.questions.length}</span>
         </div>
 
         ${q.refImage ? `<div class="mb-4 p-3 rounded-xl bg-slate-50 border border-dashed text-center"><div class="text-[11px] font-bold text-slate-500 mb-2">PILIHAN RUJUKAN (A - E)</div><img src="${resolveImg(q.refImage)}" class="max-w-full mx-auto rounded" /></div>` : ""}
@@ -1144,8 +1198,7 @@ function renderIstModule() {
 
         <div class="mt-5 pt-4 border-t flex flex-wrap gap-1.5">
           ${sub.questions.map((_, i) => {
-            const v = ansMap[i];
-            const filled = Array.isArray(v) ? v.length > 0 : (v !== undefined && v !== "");
+            const filled = isQuestionAnswered(sub, ansMap[i]);
             return `<button type="button" onclick="window._istJump(${i})" class="w-8 h-8 rounded text-xs font-bold mono ${i===qIdx?'bg-slate-900 text-white':filled?'bg-emerald-100 text-emerald-800 border border-emerald-300':'bg-slate-100 text-slate-500'}">${i+1}</button>`;
           }).join("")}
         </div>
@@ -1154,24 +1207,71 @@ function renderIstModule() {
 
   window._istBegin = () => { if (subs[subIdx].type === "memory") startMemPhase(); else startTestPhase(); };
   window._istStartTest = () => startTestPhase();
-  window._istPickMC = letter => { userAnswers[subs[subIdx].id][qIdx] = letter; drawIstQ(); };
-  window._istType = val => { userAnswers[subs[subIdx].id][qIdx] = val; };
+  window._istPickMC = letter => {
+    userAnswers[subs[subIdx].id][qIdx] = letter;
+    persistIstProgress();
+    drawIstQ();
+  };
+  window._istType = val => {
+    userAnswers[subs[subIdx].id][qIdx] = val;
+    persistIstProgress();
+  };
   window._istToggleDigit = d => {
     const id = subs[subIdx].id;
     const arr = Array.isArray(userAnswers[id][qIdx]) ? [...userAnswers[id][qIdx]] : [];
     const pos = arr.indexOf(d);
     if (pos >= 0) arr.splice(pos, 1); else arr.push(d);
-    userAnswers[id][qIdx] = arr; drawIstQ();
+    userAnswers[id][qIdx] = arr;
+    persistIstProgress();
+    drawIstQ();
   };
-  window._istMove = delta => { qIdx = Math.max(0, Math.min(subs[subIdx].questions.length - 1, qIdx + delta)); drawIstQ(); };
-  window._istJump = i => { qIdx = i; drawIstQ(); };
+  window._istMove = delta => {
+    qIdx = Math.max(0, Math.min(subs[subIdx].questions.length - 1, qIdx + delta));
+    persistIstProgress();
+    drawIstQ();
+  };
+  window._istJump = i => {
+    qIdx = i;
+    persistIstProgress();
+    drawIstQ();
+  };
   window._istFinishSub = () => {
-    if (confirm(subIdx < subs.length - 1 ? "Lanjut ke subtes IST berikutnya? Anda tidak dapat kembali ke subtes ini." : "Kirim seluruh hasil IST sekarang?")) {
+    const sub = subs[subIdx];
+    const ansMap = userAnswers[sub.id] || {};
+    const missing = [];
+
+    sub.questions.forEach((_, i) => {
+      if (!isQuestionAnswered(sub, ansMap[i])) missing.push(i + 1);
+    });
+
+    if (missing.length > 0) {
+      alert(
+        `Masih ada ${missing.length} soal belum dijawab pada ${sub.name} (${sub.id})!\n\n` +
+        `Nomor yang masih kosong: ${missing.join(", ")}\n\n` +
+        `Silakan lengkapi seluruh nomor terlebih dahulu sebelum lanjut.`
+      );
+      qIdx = missing[0] - 1;
+      persistIstProgress();
+      drawIstQ();
+      return;
+    }
+
+    if (confirm(subIdx < subs.length - 1
+      ? "Seluruh soal subtes ini sudah lengkap. Lanjut ke subtes IST berikutnya? Anda tidak dapat kembali ke subtes ini."
+      : "Seluruh soal sudah lengkap. Kirim hasil IST sekarang?")) {
       openSubtestInst(subIdx + 1);
     }
   };
 
-  openSubtestInst(0);
+  // Pulihkan langsung ke fase terakhir jika berasal dari refresh F5
+  if (istDraft && subIdx < subs.length) {
+    if (!userAnswers[subs[subIdx].id]) userAnswers[subs[subIdx].id] = {};
+    if (phase === "test") startTestPhase(remSec, qIdx);
+    else if (phase === "mem") startMemPhase(remSec);
+    else openSubtestInst(subIdx);
+  } else {
+    openSubtestInst(0);
+  }
 }
 </script>
 </body>
