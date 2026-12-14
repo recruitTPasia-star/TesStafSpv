@@ -986,6 +986,9 @@ function renderIstModule() {
     return;
   }
 
+  let subIdx = 0, qIdx = 0, phase = "inst", remSec = 0;
+  const userAnswers = {};
+  
   function calcAllRW() {
     const rw = { SE:0, WA:0, AN:0, GE:0, RA:0, ZR:0, FA:0, WU:0, ME:0 };
     subs.forEach(sub => {
