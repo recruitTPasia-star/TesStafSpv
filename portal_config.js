@@ -9,7 +9,7 @@ window.PORTAL_CONFIG = {
     PAPI: {
       code: "PAPI",
       stepLabel: "Tes 1 dari 4",
-      title: "PAPI Kostick (Inventori Kepribadian Kerja)",
+      title: "PAPI Kostick",
       type: "papi-ab",
       durationSec: 900, // 15 Menit sesuai kalibrasi baku
       summary: "90 pasang pernyataan pilihan paksa (A atau B) untuk memetakan 20 dimensi peran dan kebutuhan kerja.",
@@ -35,7 +35,7 @@ window.PORTAL_CONFIG = {
     KRAEPELIN: {
       code: "KRAEPELIN",
       stepLabel: "Tes 3 dari 4",
-      title: "Tes Kraepelin (50 Lajur Standar Baku)",
+      title: "Tes Kraepelin",
       type: "kraepelin-grid",
       totalCols: 50,
       maxOpsPerCol: 27,
@@ -51,7 +51,7 @@ window.PORTAL_CONFIG = {
     IST: {
       code: "IST",
       stepLabel: "Tes 4 dari 4",
-      title: "IST (Intelligenz Struktur Test — 9 Subtes, 176 Soal)",
+      title: "IST (Intelligenz Struktur Test)",
       type: "ist-battery",
       summary: "9 subtes kemampuan kognitif (SE, WA, AN, GE, RA, ZR, FA, WU, ME) lengkap dengan instruksi resmi per subtes.",
       rules: [
